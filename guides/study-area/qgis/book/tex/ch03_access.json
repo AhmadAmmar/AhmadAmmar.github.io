@@ -1,0 +1,44 @@
+[
+ {
+  "name": "ch03_font",
+  "caption": "\\menu{Settings > Options > General}. (1) icon size; (2) interface font; (3) font size.\\label{fig:ch03_font}",
+  "marks": 3,
+  "missing": []
+ },
+ {
+  "name": "ch03_rg_normal",
+  "caption": "The hospital-access map in normal colour vision: red is farther than 2 km from a hospital, green within 2 km.\\label{fig:ch03_rg_normal}",
+  "marks": 0,
+  "missing": []
+ },
+ {
+  "name": "ch03_rg_deut",
+  "caption": "The same map simulated for deuteranopia: the red and green zones become similar olive tones.\\label{fig:ch03_rg_deut}",
+  "marks": 0,
+  "missing": []
+ },
+ {
+  "name": "ch03_preview_menu",
+  "caption": "\\menu{View > Preview Mode}. (1) deuteranopia (green-weak, the commonest); (2) protanopia (red-weak); (3) greyscale, as on a photocopier.\\label{fig:ch03_preview_menu}",
+  "marks": 3,
+  "missing": []
+ },
+ {
+  "name": "ch03_fix_normal",
+  "caption": "The redesigned map, normal vision: blue within 2 km, hatched orange farther away.\\label{fig:ch03_fix_normal}",
+  "marks": 0,
+  "missing": []
+ },
+ {
+  "name": "ch03_fix_deut",
+  "caption": "The redesigned map simulated for deuteranopia: the two zones stay distinct in tone and pattern.\\label{fig:ch03_fix_deut}",
+  "marks": 0,
+  "missing": []
+ },
+ {
+  "name": "ch03_labels",
+  "caption": "\\menu{Layer Properties > Labels}. (1) single labels; (2) the column to show; (3) the Buffer page, for a halo around the text.\\label{fig:ch03_labels}",
+  "marks": 3,
+  "missing": []
+ }
+]

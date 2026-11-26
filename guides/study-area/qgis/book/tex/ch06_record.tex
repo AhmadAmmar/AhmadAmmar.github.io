@@ -1,0 +1,33 @@
+\section{Keeping a record: so you, and others, can trust and repeat your work}
+\goal{Find the exact settings of every tool you ran; write down what each layer is, where it came from and when; and
+turn a sequence of steps into a model you can run again on another place.}
+\subsection{Processing history: QGIS remembers}
+Every Processing tool you run is recorded with its exact parameters: \menu{Processing > History}
+(Fig.~\ref{fig:ch06_history}). Select an entry to see the command, and double-click it to open the tool again with
+the same settings. Copy entries into your notes or methods section: they are the precise, honest account of what you
+did, including the buffer distance, the expression and the input files.
+
+\shot{ch06_history}{\menu{Processing > History}: (1) each run with the exact Python command and parameters, ready to copy into your notes or run again.\label{fig:ch06_history}}{0.9\linewidth}
+
+Tools run from Python (as some steps of this book were) appear only if their author records them; another reason to keep
+your own notes as well.
+
+\subsection{Metadata: say what each layer is}
+\menu{Layer Properties > Metadata} stores a title, an abstract, the date, the source, the licence and contacts with the
+layer. Fill in at least: what it shows, who made it, when it was downloaded, the licence (OpenStreetMap: ODbL; HDX
+boundaries: CC BY-IGO; Sentinel: free with attribution), and what you changed. Save the layer as a GeoPackage and the
+metadata travels with it.
+
+\subsection{Models: an analysis you can run again}
+\menu{Processing > Model Designer} (Fig.~\ref{fig:ch06_model}) chains tools into one: drag \emph{inputs}
+\textbf{(1)} (a point layer, a polygon layer, a distance) and, from the \emph{Toolbox} tab, \emph{algorithms} (Buffer, Difference, Zonal
+statistics) onto the canvas \textbf{(2)} and connect them. Saved, the model appears in the Toolbox and runs on any city:
+the hospital-access question for Gwadar or Turbat becomes one click with new inputs. Models also document the method as
+a diagram, readable by people who do not use QGIS.
+
+\shot{ch06_model}{The Model Designer. (1) inputs (the \emph{Toolbox} tab beside it lists algorithms); (2) the canvas where steps are connected.\label{fig:ch06_model}}{\linewidth}
+
+\checklist{
+\item I can open \menu{Processing > History} and copy the exact command of a step into my notes.
+\item Every layer I share has a title, source, date and licence in its metadata.
+\item I know how a model turns my steps into one reusable tool.}

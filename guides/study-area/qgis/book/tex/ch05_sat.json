@@ -1,0 +1,50 @@
+[
+ {
+  "name": "ch05_true",
+  "caption": "Sentinel-2 true colour (red = band 4, green = band 3, blue = band 2), 27 September 2025. City in grey-brown, ranges dark, alluvial fans pale.\\label{fig:ch05_true}",
+  "marks": 0,
+  "missing": []
+ },
+ {
+  "name": "ch05_cir",
+  "caption": "False colour near-infrared composite (8, 4, 3): vegetation red, built-up land cyan-grey, bare ground tan.\\label{fig:ch05_cir}",
+  "marks": 0,
+  "missing": []
+ },
+ {
+  "name": "ch05_swir",
+  "caption": "SWIR composite (12, 8, 4): rock types separate by colour; vegetation green; settlement purple-brown.\\label{fig:ch05_swir}",
+  "marks": 0,
+  "missing": []
+ },
+ {
+  "name": "ch05_snow",
+  "caption": "Winter composite (11, 8, 4), 19 February 2026: snow on the ranges in cyan, distinct from cloud (white).\\label{fig:ch05_snow}",
+  "marks": 0,
+  "missing": []
+ },
+ {
+  "name": "ch05_radar",
+  "caption": "Sentinel-1 radar, 31 August 2025 (VV in red and blue, VH in green): the city bright, smooth surfaces dark, slopes lit by the radar's viewing direction.\\label{fig:ch05_radar}",
+  "marks": 0,
+  "missing": []
+ },
+ {
+  "name": "ch05_dem",
+  "caption": "Copernicus DEM: hillshade with elevation colours (Viridis, about 1,600 m dark blue to 3,300 m yellow).\\label{fig:ch05_dem}",
+  "marks": 0,
+  "missing": []
+ },
+ {
+  "name": "ch05_wc",
+  "caption": "ESA WorldCover 2021 with ESA's palette: built-up red, bare grey, shrub orange, grass yellow, cropland pink, water blue.\\label{fig:ch05_wc}",
+  "marks": 0,
+  "missing": []
+ },
+ {
+  "name": "ch05_sym",
+  "caption": "\\menu{Layer Properties > Symbology} for a satellite image. (1) render type Multiband color; (2)--(4) which band goes to red, green and blue; (5) how values are stretched to brightness.\\label{fig:ch05_sym}",
+  "marks": 5,
+  "missing": []
+ }
+]

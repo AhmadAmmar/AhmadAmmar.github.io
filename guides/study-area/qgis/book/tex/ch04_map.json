@@ -1,0 +1,14 @@
+[
+ {
+  "name": "ch04_fc",
+  "caption": "Field calculator adding Urdu names. (1) new field name; (2) type text (string); (3) the CASE expression.\\label{fig:ch04_fc}",
+  "marks": 3,
+  "missing": []
+ },
+ {
+  "name": "ch04_designer",
+  "caption": "The Layout designer. (1) add map; (2) add legend; (3) add scale bar; (4) add label (title and notes); (5) the Items panel; (6) Item Properties for the selected item.\\label{fig:ch04_designer}",
+  "marks": 6,
+  "missing": []
+ }
+]

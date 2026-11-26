@@ -1,0 +1,14 @@
+[
+ {
+  "name": "ch06_history",
+  "caption": "\\menu{Processing > History}: (1) each run with the exact Python command and parameters, ready to copy into your notes or run again.\\label{fig:ch06_history}",
+  "marks": 1,
+  "missing": []
+ },
+ {
+  "name": "ch06_model",
+  "caption": "The Model Designer. (1) inputs; (2) algorithms; (3) the canvas where steps are connected.\\label{fig:ch06_model}",
+  "marks": 2,
+  "missing": []
+ }
+]
