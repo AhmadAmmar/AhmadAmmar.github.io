@@ -1,0 +1,72 @@
+\section{Getting data: three doors}
+Data for a place reach you through three doors, and each has its own politics.
+\begin{enumerate}
+\item \textbf{Files someone has published}: official boundaries, censuses, research datasets. You download once;
+the publisher decided what to include and when to stop updating.
+\item \textbf{Live services}: OpenStreetMap through QuickOSM, web map services. You ask a question and get today's
+answer; tomorrow's may differ, so record the date.
+\item \textbf{Satellite catalogues}: images of the ground itself (Chapter 4). Nobody chose what to map,
+but someone chose the sensor, the date and the processing.
+\end{enumerate}
+
+\subsection{Administrative boundaries from HDX}
+Pakistan's official administrative boundaries (country, province, district, tehsil) are published by the UN on the
+Humanitarian Data Exchange: search \emph{Pakistan subnational administrative boundaries} at
+\url{https://data.humdata.org} and download the GeoJSON zip. You do not need to unzip it: drag the zip onto QGIS
+and choose the layer you want, here \field{pak\_admin3\_em} (tehsils) or \field{pak\_admin2} (districts). Each
+unit has a name and a \textbf{P-code}, a stable identifier (Quetta district is \field{PK226}) that survives
+spelling differences such as \emph{Quetta}/\emph{Kwatah}. Join tables by P-code, never by name.
+
+\subsection{Cut out your study area: Extract by attribute}
+The tehsil layer covers all of Pakistan. Keep only Quetta district with \menu{Processing > Toolbox > Extract by
+attribute} (Fig.~\ref{fig:ch02_extract}): input the tehsils \textbf{(1)}, attribute \field{adm2\_name}
+\textbf{(2)}, operator \emph{=} \textbf{(3)}, value \field{Quetta} \textbf{(4)}, and save to a file. The same
+result comes from \menu{Select by Expression} \field{"adm2\_name" = 'Quetta'} followed by right-click
+\menu{Export > Save Selected Features As}. A third way keeps the national file but shows only Quetta: \menu{Layer
+Properties > Source > Query Builder}, which filters the layer on the fly.
+
+\shot{ch02_extract}{Extract by attribute. (1) input; (2) the column; (3) operator; (4) the value to keep.\label{fig:ch02_extract}}{0.85\linewidth}
+
+\paragraph{Two boundaries, one name.} The HDX tehsil called \emph{Quetta City} covers \textbf{1,383 km\textsuperscript{2}};
+the OpenStreetMap boundary of the same name used in the hospital-access chapter covers \textbf{432 km\textsuperscript{2}},
+less than a third. Neither is ``wrong'': they were drawn by different people for different purposes, at different
+dates and scales. Any count or rate per tehsil changes with the line you choose, so name the boundary source in
+every table and map, and if two sources disagree, show both.
+
+\subsection{OpenStreetMap with QuickOSM}
+OpenStreetMap stores everything as \emph{tags}: pairs of a \textbf{key} and a \textbf{value}, such as
+\field{amenity=hospital}, \field{highway=primary} or \field{building=yes}. QuickOSM turns a key, a value and a
+place into a query to the Overpass server and loads the answer as layers. Open it from \menu{Vector > QuickOSM}, or
+use its tools in the Processing Toolbox. Three ways to say \emph{where}:
+\begin{itemize}
+\item \textbf{by name} (\emph{In}): \field{Quetta}. Overpass looks the name up in OpenStreetMap's own boundaries;
+convenient, but you must check which ``Quetta'' it found.
+\item \textbf{by a layer's extent} (\emph{Canvas extent} or \emph{Layer extent}): the rectangle around your
+boundary layer.
+\item \textbf{by coordinates}: type the rectangle yourself as \field{west,east,south,north [EPSG:4326]}. For
+Quetta City: \field{66.83,67.24,30.01,30.25}. The extent box also offers \menu{Draw on Canvas}.
+\end{itemize}
+
+\shot{ch02_qosm_name}{QuickOSM by place name. (1) key; (2) value; (3) the place name.\label{fig:ch02_qosm_name}}{0.85\linewidth}
+
+\shot{ch02_qosm_extent}{QuickOSM by coordinates. (1) key \field{highway}; (2) value left empty, meaning \emph{all} road types; (3) the rectangle west, east, south, north.\label{fig:ch02_qosm_extent}}{0.85\linewidth}
+
+\subsection{What came back, and what is missing}
+Fig.~\ref{fig:ch02_osm_result} shows the downloads over the basemap, roads coloured by their \field{highway} tag
+(\menu{Layer Properties > Symbology > Categorized}). Read the result as a source, not as the city:
+\begin{itemize}
+\item \textbf{Hospitals come in two shapes.} Inside Quetta City tehsil OpenStreetMap holds \textbf{16 hospitals as
+points and 5 as building outlines}. A query that keeps only points misses a quarter of them. QuickOSM loads each shape
+as its own layer; check all of them, and turn areas into points with \menu{Vector > Geometry Tools > Centroids} when you
+need one layer.
+\item \textbf{Roads are well mapped, buildings are not.} The road network has 10,504 segments in the tehsil, 9,016 of
+them residential streets; a request for all buildings timed out on the free server and, where it succeeds, returns a
+thin sample (see the built-fabric chapter). Ask for smaller areas, or use Overture Maps or Google Open Buildings, which are
+traced from satellite images.
+\item \textbf{The data has a date.} OpenStreetMap changes every day. Write the download date in the layer name or its
+metadata (\menu{Layer Properties > Metadata}).
+\item \textbf{Somebody chose to map this.} Volunteers map what they know and care about; central, commercial and
+English-labelled places are mapped more fully than informal settlements. A gap on the map is a question, not an answer.
+\end{itemize}
+
+\shot{ch02_osm_result}{QuickOSM results. (1) one layer per geometry type, hospitals above roads; (2) roads coloured by \field{highway} class, hospitals in red, the tehsil boundary dashed.\label{fig:ch02_osm_result}}{\linewidth}
