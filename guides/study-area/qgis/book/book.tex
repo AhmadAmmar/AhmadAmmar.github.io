@@ -1,0 +1,26 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,booktabs,enumitem,xcolor,float,caption,amsmath}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figs/}}
+\setlist{itemsep=2pt,topsep=3pt}
+% \shot{file}{caption}{width}: written by qgis_tutor.py
+\newcommand{\shot}[3]{\begin{figure}[H]\centering\includegraphics[width=#3,height=0.42\textheight,keepaspectratio]{#1}\caption{#2}\end{figure}}
+\newcommand{\menu}[1]{\textsf{\textbf{#1}}}
+\newcommand{\field}[1]{\texttt{#1}}
+\definecolor{q}{HTML}{8B1A1A}
+\newcommand{\question}[1]{\par\medskip\noindent\colorbox{q!8}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textcolor{q}{\textbf{Question.}} #1}}\par\medskip}
+\title{Know your study area with QGIS\\\large From an empty screen to maps that answer questions about Quetta and Balochistan}
+\author{Know your study area: the QGIS book}
+\date{November 2026 (draft: chapters 0--1)}
+\begin{document}
+\maketitle
+\tableofcontents
+\section*{How to read this book}
+Every screenshot is taken from QGIS 4.2 as the step was done. Red boxes with numbers mark what to click, type or
+check; the text refers to the same numbers. Each chapter answers a question about a real place, and ends by asking how
+far the answer can be trusted: who made the data, what it leaves out, and what a different choice would have shown.
+\input{tex/ch00_window}
+\input{tex/ch01_crs}
+\end{document}

@@ -2,3 +2,9 @@ data/
 .ipynb_checkpoints/
 qgis/work/
 qgis/*.log
+qgis/book/*.log
+qgis/book/*.aux
+qgis/book/*.fls
+qgis/book/*.fdb_latexmk
+qgis/book/*.out
+qgis/book/*.toc

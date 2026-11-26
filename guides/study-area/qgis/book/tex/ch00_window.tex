@@ -1,0 +1,47 @@
+\subsection{A light interface}
+Screenshots, printouts and projectors read better with dark text on a light background. Open
+\menu{Settings > Options > General} (Fig.~\ref{fig:ch00_options}), set \menu{UI theme} to \emph{default} and
+\menu{Style} to \emph{Fusion}, and restart QGIS. On Windows in dark mode, QGIS 4 follows the system colours even with
+the default theme; either switch Windows to light mode (\menu{Windows Settings > Personalisation > Colours}) or keep
+the small \field{startup.py} file supplied with this guide in your QGIS profile folder (\menu{Settings > User
+Profiles > Open Active Profile Folder}, then \field{python}).
+
+\shot{ch00_tour}{The QGIS window. (1) menu bar; (2) toolbars; (3) Browser; (4) Layers; (5) map canvas; (6) project CRS.\label{fig:ch00_tour}}{\linewidth}
+
+\shot{ch00_options}{\menu{Settings > Options}. (1) the General page; (2) UI theme; (3) Style.\label{fig:ch00_options}}{\linewidth}
+
+\subsection{Make room for the Layers panel}
+On a laptop screen the Browser and Layers panels share the left side and the layer list is cramped. Three ways to
+give it room:
+\begin{itemize}
+\item drag the thin bar between the two panels (just above the word \emph{Layers}) upwards;
+\item close the Browser with its \textbf{×} (you can bring it back from \menu{View > Panels > Browser}, or with
+\menu{Ctrl + 2}); the Layers panel is \menu{Ctrl + 1};
+\item float a panel with its \emph{undock} button (the small square beside the ×) and drop it anywhere.
+\end{itemize}
+Fig.~\ref{fig:ch00_panels} shows the \menu{View > Panels} list: every panel QGIS has, each switched on or off by a
+tick. After closing the Browser, the Layers panel fills the whole left side (Fig.~\ref{fig:ch00_layers_tall}).
+
+\shot{ch00_panels}{\menu{View > Panels}. (1) Browser; (2) Layers. A tick means the panel is shown.\label{fig:ch00_panels}}{0.45\linewidth}
+
+\shot{ch00_layers_tall}{The Browser closed: the Layers panel (1) now has the whole left side.\label{fig:ch00_layers_tall}}{\linewidth}
+
+\section{Plugins: adding abilities to QGIS}
+A plugin is a small program written by someone in the QGIS community that adds a tool. They are free, installed
+from inside QGIS, and reviewed (lightly) before they appear in the official list. Open \menu{Plugins > Manage and
+Install Plugins} (Fig.~\ref{fig:ch00_pluginmenu}).
+
+\shot{ch00_pluginmenu}{The Plugins menu. (1) Manage and Install Plugins.\label{fig:ch00_pluginmenu}}{0.45\linewidth}
+
+The Plugin Manager (Fig.~\ref{fig:ch00_pm}) lists every plugin. Choose \menu{All} \textbf{(1)}, type a name or a
+task in the search box \textbf{(2)}, for example \emph{QuickOSM}, which downloads OpenStreetMap data through a
+simple form, select it, read its description and click \menu{Install Plugin} \textbf{(3)}. Installed plugins are
+listed under \menu{Installed}, add a menu entry (QuickOSM is under \menu{Vector}) and usually a toolbar icon. This
+guide also uses \emph{QuickMapServices} (basemaps); satellite images come through QGIS's built-in STAC support, with
+no plugin.
+
+\paragraph{Should you trust a plugin?} A plugin is code that runs on your computer with your permissions. Prefer
+plugins with many downloads, a recent update, a named author and a public code repository; the description panel
+shows all four. Experimental plugins are hidden unless enabled in \menu{Settings}, for good reason.
+
+\shot{ch00_pm}{Plugin Manager searching for QuickOSM. (1) All plugins; (2) search box; (3) Install Plugin.\label{fig:ch00_pm}}{\linewidth}

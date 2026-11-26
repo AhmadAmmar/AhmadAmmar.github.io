@@ -1,0 +1,38 @@
+[
+ {
+  "name": "ch00_tour",
+  "caption": "The QGIS window. (1) menu bar; (2) toolbars; (3) Browser; (4) Layers; (5) map canvas; (6) project CRS.\\label{fig:ch00_tour}",
+  "marks": 6,
+  "missing": []
+ },
+ {
+  "name": "ch00_layers_tall",
+  "caption": "The Browser closed: the Layers panel (1) now has the whole left side.\\label{fig:ch00_layers_tall}",
+  "marks": 1,
+  "missing": []
+ },
+ {
+  "name": "ch00_panels",
+  "caption": "\\menu{View > Panels}. (1) Browser; (2) Layers. A tick means the panel is shown.\\label{fig:ch00_panels}",
+  "marks": 2,
+  "missing": []
+ },
+ {
+  "name": "ch00_pluginmenu",
+  "caption": "The Plugins menu. (1) Manage and Install Plugins.\\label{fig:ch00_pluginmenu}",
+  "marks": 1,
+  "missing": []
+ },
+ {
+  "name": "ch00_options",
+  "caption": "\\menu{Settings > Options}. (1) the General page; (2) UI theme; (3) Style.\\label{fig:ch00_options}",
+  "marks": 3,
+  "missing": []
+ },
+ {
+  "name": "ch00_pm",
+  "caption": "Plugin Manager searching for QuickOSM. (1) All plugins; (2) search box; (3) Install Plugin.\\label{fig:ch00_pm}",
+  "marks": 3,
+  "missing": []
+ }
+]

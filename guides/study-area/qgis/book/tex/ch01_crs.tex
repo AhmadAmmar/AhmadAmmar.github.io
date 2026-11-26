@@ -1,0 +1,52 @@
+\section{Where is Quetta? Coordinates and reference systems}
+\subsection{Two ways to say where}
+A place on Earth can be named by \textbf{angles} or by \textbf{distances}. Angles: \emph{latitude}, degrees north or
+south of the equator, and \emph{longitude}, degrees east or west of Greenwich. The centre of Quetta City tehsil is
+at about \textbf{30.14° N, 66.98° E}. Distances: metres east and north from an origin chosen for a region. In the
+system used in this guide, the same point is \textbf{305,595 m east, 3,336,126 m north}.
+
+\paragraph{How do we know Quetta's coordinates?} Not by looking them up once and trusting them. Three ways, each
+checkable against the others: (1) hover the mouse over the city on the basemap and read the \emph{Coordinate} box in
+the status bar (Fig.~\ref{fig:ch01_status}, \textbf{1}); (2) type \field{> Quetta} in the search bar at the bottom left
+(\menu{Ctrl + K}); the \field{>} sends the name to an online gazetteer (Nominatim, built from OpenStreetMap) and
+zooms to the answer; (3) compute the centre of the boundary polygon with \menu{Vector > Geometry Tools > Centroids}.
+They agree to within a kilometre or two; they disagree about \emph{what} ``Quetta'' is: a point, a city, a tehsil, a
+district. Decide which you mean before you measure anything.
+
+\shot{ch01_status}{The status bar. (1) the coordinate under the mouse, here in metres (UTM); (2) the project CRS.\label{fig:ch01_status}}{\linewidth}
+
+\subsection{What a CRS is}
+A \textbf{coordinate reference system} (CRS) is the rulebook that turns numbers into places: which shape of the Earth
+(the \emph{ellipsoid}, usually WGS 84), where the origin is, and the units. Every layer has one, and QGIS shows it in
+\menu{Layer Properties > Information} (Fig.~\ref{fig:ch01_info}). The Quetta boundary arrives in \textbf{EPSG:4326}:
+latitude and longitude on WGS 84, the system of GPS and web maps. EPSG codes are just catalogue numbers for these
+rulebooks.
+
+\shot{ch01_info}{\menu{Layer Properties > Information} for the boundary. (1) the Information page; its CRS section reads EPSG:4326, geographic (degrees).\label{fig:ch01_info}}{\linewidth}
+
+\subsection{Which projected CRS for Quetta?}
+Degrees are not a unit of length. At Quetta one degree of longitude is \textbf{96.3 km} but one degree of latitude is
+\textbf{110.9 km}, so a ``circle'' of 0.02° is an oval and an area in ``square degrees'' (the tehsil is 0.040) means
+nothing. To measure, \emph{project}: flatten a patch of the Earth onto a plane in metres. For a region a few hundred
+kilometres wide the usual choice is \textbf{UTM} (Universal Transverse Mercator), which cuts the world into 60 zones
+of 6° of longitude. The zone number is $\lfloor (\text{longitude} + 180)/6 \rfloor + 1 = \lfloor 246.98/6\rfloor + 1 =
+42$. Quetta is north of the equator, so it is \textbf{UTM zone 42N, EPSG:32642}. Most of Balochistan is in zone 42;
+its far west (Taftan, Gwadar's western coast) lies in zone 41.
+
+Set it for the project in \menu{Project > Properties > CRS} (Fig.~\ref{fig:ch01_projcrs}): type \field{32642} in the
+filter \textbf{(1)}, choose \emph{WGS 84 / UTM zone 42N} \textbf{(2)} and press \menu{OK}. QGIS then draws every layer
+in UTM \emph{on the fly}, whatever CRS its file uses. On-the-fly drawing does not change the files; for calculations
+in metres, save a projected copy with \menu{Vector > Data Management Tools > Reproject Layer}.
+
+\paragraph{Check: does projection change the answer?} The tehsil's area is \textbf{431.7 km\textsuperscript{2}} in
+UTM and \textbf{431.7 km\textsuperscript{2}} measured on the ellipsoid itself: at this size and so close to the
+zone's centre, UTM's distortion is negligible. For all of Balochistan (about 350,000 km\textsuperscript{2}, spanning
+two zones) use an equal-area projection, or let QGIS measure on the ellipsoid (\menu{Project > Properties >
+General > Measurements}).
+
+\paragraph{Do I need to project at all?} Ask what you will do with the layer. \emph{Only look at it}: no; QGIS reprojects on the fly.
+\emph{Measure distances or areas, or buffer}: yes, in metres. \emph{Join or overlay two layers}: their CRS must
+match, or QGIS will reproject one silently; better to do it yourself and know. \emph{Share a web map}: keep or export
+EPSG:4326.
+
+\shot{ch01_projcrs}{\menu{Project > Properties > CRS}. (1) filter by code or name, e.g. 32642; (2) WGS 84 / UTM zone 42N; the map shows the zone's 6° strip.\label{fig:ch01_projcrs}}{\linewidth}

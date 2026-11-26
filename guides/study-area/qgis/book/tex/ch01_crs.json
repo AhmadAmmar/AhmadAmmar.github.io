@@ -1,0 +1,22 @@
+[
+ {
+  "name": "ch01_status",
+  "caption": "The status bar. (1) the coordinate under the mouse, here in metres (UTM); (2) the project CRS.\\label{fig:ch01_status}",
+  "marks": 2,
+  "missing": []
+ },
+ {
+  "name": "ch01_info",
+  "caption": "\\menu{Layer Properties > Information} for the boundary. (1) the Information page; (2) its CRS, EPSG:4326 (degrees).\\label{fig:ch01_info}",
+  "marks": 2,
+  "missing": [
+   "EPSG:4326"
+  ]
+ },
+ {
+  "name": "ch01_projcrs",
+  "caption": "\\menu{Project > Properties > CRS}. (1) filter by code or name, e.g. 32642; (2) WGS 84 / UTM zone 42N; the map shows the zone's 6\u00b0 strip.\\label{fig:ch01_projcrs}",
+  "marks": 2,
+  "missing": []
+ }
+]
