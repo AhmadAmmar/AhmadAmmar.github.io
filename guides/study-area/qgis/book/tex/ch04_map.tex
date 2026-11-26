@@ -1,19 +1,19 @@
-\section{A district and political map of Quetta}
+\chapter{A district and political map of Quetta}
 \goal{Make a complete, readable map of Quetta district: its three tehsils with names in English and Urdu, the city
 boundary, main roads and an inset showing where Quetta is in Pakistan; then lay it out with every element a reader
 needs and export it.}
-\subsection{Names in two scripts: the Field calculator}
+\section{Names in two scripts: the Field calculator}
 The HDX tehsils have English names only. Add an Urdu name with the \menu{Field calculator} (Fig.~\ref{fig:ch04_fc}):
 a new text field \field{name\_ur} and the expression
-\begin{center}\field{CASE WHEN "adm3\_name" = 'Panjpai' THEN '...' WHEN ... END}\end{center}
-with each \field{'...'} the Urdu name typed in Urdu script (shown in the screenshot). QGIS handles right-to-left
+\begin{center}\field{CASE WHEN "adm3\_name" = 'Panjpai' THEN '\urdu{پنجپائی}' WHEN "adm3\_name" = 'Quetta City' THEN '\urdu{کوئٹہ شہر}' WHEN "adm3\_name" = 'Quetta Saddar' THEN '\urdu{کوئٹہ صدر}' END}\end{center}
+The three names, in Nastaliq: \urdu{پنجپائی} (Panjpai), \urdu{کوئٹہ شہر} (Quetta City) and \urdu{کوئٹہ صدر} (Quetta Saddar). QGIS handles right-to-left
 text and joined letters in fields and labels; use a font that contains Urdu, such as Noto Nastaliq Urdu or Noto Naskh Arabic.
 For more than a few names, keep them in a spreadsheet and join it by P-code (\menu{Layer Properties > Joins}).
 Check spellings with people from the place: official, local and colonial names differ, and the choice is political.
 
 \shot{ch04_fc}{Field calculator adding Urdu names. (1) new field name; (2) type text (string); (3) the CASE expression.\label{fig:ch04_fc}}{0.85\linewidth}
 
-\subsection{The print layout: from map to page}
+\section{The print layout: from map to page}
 The map window is for working; a \textbf{print layout} is the page others will read. \menu{Project > New Print Layout}
 opens the Layout designer (Fig.~\ref{fig:ch04_designer}). Build the page in this order, always the same, so it becomes
 habit:
@@ -35,7 +35,7 @@ series. Save a finished layout as a template (\menu{Layout > Save as Template}) 
 
 \shot{ch04_designer}{The Layout designer. (1) add map; (2) add legend; (3) add scale bar; (4) add label (title and notes); (5) the Items panel; (6) Item Properties for the selected item.\label{fig:ch04_designer}}{\linewidth}
 
-\subsection{Export and check}
+\section{Export and check}
 \menu{Layout > Export as Image} (PNG at 200--300 dpi for documents and slides) or \menu{Export as PDF} (keeps text and
 lines sharp at any zoom; tick \emph{Always export as vectors}). Fig.~\ref{fig:ch04_final} is the result.
 \shot{ch04_final}{The finished Quetta district map, exported from the layout: three HDX tehsils labelled in English and Urdu, the OpenStreetMap city boundary dashed, main roads, an inset of Pakistan, legend, scale bar, north arrow and sources.\label{fig:ch04_final}}{\linewidth}

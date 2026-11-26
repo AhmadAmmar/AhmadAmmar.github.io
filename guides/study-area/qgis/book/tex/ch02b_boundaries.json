@@ -1,0 +1,14 @@
+[
+ {
+  "name": "ch02b_compare",
+  "caption": "Quetta drawn three ways, on Quetta Division (grey, HDX 2022): HDX 2022 district (solid blue), geoBoundaries 2019 (dashed orange), older administrative set (purple).\\label{fig:ch02b_compare}",
+  "marks": 0,
+  "missing": []
+ },
+ {
+  "name": "ch02b_political",
+  "caption": "The older electoral map of Quetta district: provincial assembly seats PB-1 to PB-6 (colours), the district outline of the same set (purple) and its union councils (grey lines), which leave out the rural west and spill 433 km\\textsuperscript{2} beyond the district's eastern edge.\\label{fig:ch02b_political}",
+  "marks": 0,
+  "missing": []
+ }
+]

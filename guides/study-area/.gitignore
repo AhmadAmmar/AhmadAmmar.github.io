@@ -9,3 +9,5 @@ qgis/book/*.fdb_latexmk
 qgis/book/*.out
 qgis/book/*.toc
 qgis/work/sat/
+qgis/book/build/
+qgis/work/bounds/

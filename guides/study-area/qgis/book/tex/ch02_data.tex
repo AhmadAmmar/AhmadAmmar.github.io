@@ -1,4 +1,4 @@
-\section{Getting data: three doors}
+\chapter{Getting data: three doors}
 Data for a place reach you through three doors, and each has its own politics.
 \begin{enumerate}
 \item \textbf{Files someone has published}: official boundaries, censuses, research datasets. You download once;
@@ -9,7 +9,7 @@ answer; tomorrow's may differ, so record the date.
 but someone chose the sensor, the date and the processing.
 \end{enumerate}
 
-\subsection{Administrative boundaries from HDX}
+\section{Administrative boundaries from HDX}
 Pakistan's official administrative boundaries (country, province, district, tehsil) are published by the UN on the
 Humanitarian Data Exchange: search \emph{Pakistan subnational administrative boundaries} at
 \url{https://data.humdata.org} and download the GeoJSON zip. You do not need to unzip it: drag the zip onto QGIS
@@ -17,7 +17,7 @@ and choose the layer you want, here \field{pak\_admin3\_em} (tehsils) or \field{
 unit has a name and a \textbf{P-code}, a stable identifier (Quetta district is \field{PK226}) that survives
 spelling differences such as \emph{Quetta}/\emph{Kwatah}. Join tables by P-code, never by name.
 
-\subsection{Cut out your study area: Extract by attribute}
+\section{Cut out your study area: Extract by attribute}
 The tehsil layer covers all of Pakistan. Keep only Quetta district with \menu{Processing > Toolbox > Extract by
 attribute} (Fig.~\ref{fig:ch02_extract}): input the tehsils \textbf{(1)}, attribute \field{adm2\_name}
 \textbf{(2)}, operator \emph{=} \textbf{(3)}, value \field{Quetta} \textbf{(4)}, and save to a file. The same
@@ -33,7 +33,7 @@ less than a third. Neither is ``wrong'': they were drawn by different people for
 dates and scales. Any count or rate per tehsil changes with the line you choose, so name the boundary source in
 every table and map, and if two sources disagree, show both.
 
-\subsection{OpenStreetMap with QuickOSM}
+\section{OpenStreetMap with QuickOSM}
 OpenStreetMap stores everything as \emph{tags}: pairs of a \textbf{key} and a \textbf{value}, such as
 \field{amenity=hospital}, \field{highway=primary} or \field{building=yes}. QuickOSM turns a key, a value and a
 place into a query to the Overpass server and loads the answer as layers. Open it from \menu{Vector > QuickOSM}, or
@@ -51,7 +51,7 @@ Quetta City: \field{66.83,67.24,30.01,30.25}. The extent box also offers \menu{D
 
 \shot{ch02_qosm_extent}{QuickOSM by coordinates. (1) key \field{highway}; (2) value left empty, meaning \emph{all} road types; (3) the rectangle west, east, south, north.\label{fig:ch02_qosm_extent}}{0.85\linewidth}
 
-\subsection{What came back, and what is missing}
+\section{What came back, and what is missing}
 Fig.~\ref{fig:ch02_osm_result} shows the downloads over the basemap, roads coloured by their \field{highway} tag
 (\menu{Layer Properties > Symbology > Categorized}). Read the result as a source, not as the city:
 \begin{itemize}

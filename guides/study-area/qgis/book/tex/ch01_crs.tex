@@ -1,5 +1,5 @@
-\section{Where is Quetta? Coordinates and reference systems}
-\subsection{Two ways to say where}
+\chapter{Where is Quetta? Coordinates and reference systems}
+\section{Two ways to say where}
 A place on Earth can be named by \textbf{angles} or by \textbf{distances}. Angles: \emph{latitude}, degrees north or
 south of the equator, and \emph{longitude}, degrees east or west of Greenwich. The centre of Quetta City tehsil is
 at about \textbf{30.14° N, 66.98° E}. Distances: metres east and north from an origin chosen for a region. In the
@@ -15,7 +15,7 @@ district. Decide which you mean before you measure anything.
 
 \shot{ch01_status}{The status bar. (1) the coordinate under the mouse, here in metres (UTM); (2) the project CRS.\label{fig:ch01_status}}{\linewidth}
 
-\subsection{What a CRS is}
+\section{What a CRS is}
 A \textbf{coordinate reference system} (CRS) is the rulebook that turns numbers into places: which shape of the Earth
 (the \emph{ellipsoid}, usually WGS 84), where the origin is, and the units. Every layer has one, and QGIS shows it in
 \menu{Layer Properties > Information} (Fig.~\ref{fig:ch01_info}). The Quetta boundary arrives in \textbf{EPSG:4326}:
@@ -24,7 +24,7 @@ rulebooks.
 
 \shot{ch01_info}{\menu{Layer Properties > Information} for the boundary. (1) the Information page; its CRS section reads EPSG:4326, geographic (degrees).\label{fig:ch01_info}}{\linewidth}
 
-\subsection{Which projected CRS for Quetta?}
+\section{Which projected CRS for Quetta?}
 Degrees are not a unit of length. At Quetta one degree of longitude is \textbf{96.3 km} but one degree of latitude is
 \textbf{110.9 km}, so a ``circle'' of 0.02° is an oval and an area in ``square degrees'' (the tehsil is 0.040) means
 nothing. To measure, \emph{project}: flatten a patch of the Earth onto a plane in metres. For a region a few hundred

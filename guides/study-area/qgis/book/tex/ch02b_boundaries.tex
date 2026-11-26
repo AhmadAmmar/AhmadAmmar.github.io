@@ -1,0 +1,50 @@
+\chapter{Which Quetta? Old and new boundaries}
+\goal{Map the same place as drawn by different sources and dates, see how much they differ, and choose a boundary
+deliberately: smallest unit, district, division, or the electoral map.}
+
+Pakistan's administrative map keeps changing: districts are split, tehsils created and constituencies redrawn after
+each census. Datasets lag behind. The ``newest'' official set on HDX is dated \textbf{9 September 2022} and still lacks
+districts notified since (Hub, Usta Muhammad), so ``latest'' always means ``latest that someone published''.
+
+\section{One district, three outlines}
+Fig.~\ref{fig:ch02b_compare} overlays Quetta district from three sources on Quetta Division, the largest unit around it.
+\begin{center}
+\begin{tabular}{lr}\toprule
+Boundary & Area (km\textsuperscript{2}) \\\midrule
+Quetta Division: Quetta, Pishin, Killa Abdullah, Chaman (HDX 2022) & 14,477 \\
+Quetta district, HDX 2022 (three tehsils) & 3,761 \\
+Quetta district, geoBoundaries 2019 & 2,809 \\
+Quetta district, older administrative set (2010s) & 2,742 \\\bottomrule
+\end{tabular}
+\end{center}
+The versions disagree in different places. HDX 2022 shares 2,699 km\textsuperscript{2} with the older set but adds
+1,062 km\textsuperscript{2} in the south-east; geoBoundaries 2019 lacks the western Panjpai lobe that both others
+include, and each of it and the older set has about 800 km\textsuperscript{2} the other does not. Every per-district figure, people per km\textsuperscript{2}, hospitals per 100,000, changes with the outline.
+
+\shot{ch02b_compare}{Quetta drawn three ways, on Quetta Division (grey, HDX 2022): HDX 2022 district (solid blue), geoBoundaries 2019 (dashed orange), older administrative set (purple).\label{fig:ch02b_compare}}{0.9\linewidth}
+
+\section{The political map: assembly seats and union councils}
+The older set also carries the electoral geography (Fig.~\ref{fig:ch02b_political}): Quetta district's six seats in the
+Balochistan Assembly, PB-1 to PB-6, and the 65 union councils, the smallest elected tier. These are the constituencies
+of the delimitation in force before 2018 (with NA-259 Quetta and NA-260 Quetta--Chagai--Mastung for the National
+Assembly); the Election Commission redrew them after the 2017 and 2023 censuses, so check the current gazette before
+using them for anything but history.
+
+Seats are drawn to hold similar numbers of people, so they shrink where people crowd: five seats (PB-1 to PB-5) share the dense city, while PB-6 alone covers most of the district, the rural west and south. On a map, PB-6 dominates by area, yet each seat holds roughly the same number of voters: area is not weight. A cartogram or a map of people per km	extsuperscript{2} tells that story better.
+
+\paragraph{An incomplete layer.} The union councils add up to \textbf{1,648 km\textsuperscript{2}} against the district's
+2,742 in the same set: the rural councils in the west are missing, and 433 km\textsuperscript{2} of the councils lie
+outside the set's own district line. One dataset is not even consistent with itself. A map that colours union councils would show
+\emph{no data} as \emph{no place}. Always compare the area a layer covers with the area it claims to cover.
+
+\paragraph{Choosing a boundary.} Use the smallest unit your data really has (union council, tehsil), the boundary your
+readers' institutions use (the district for administration, constituencies for politics), and say which version and
+date. For a regional picture, Quetta Division shows the city in the valley system it depends on: water from Pishin and
+the ranges, trade through Chaman to Afghanistan.
+
+\checklist{
+\item I can find old and new boundaries for my study area and say who published each and when.
+\item I measured how much the versions differ and said which one I used.
+\item I checked that each layer covers the area it claims.}
+
+\shot{ch02b_political}{The older electoral map of Quetta district: provincial assembly seats PB-1 to PB-6 (colours), the district outline of the same set (purple) and its union councils (grey lines), which leave out the rural west and spill 433 km\textsuperscript{2} beyond the district's eastern edge.\label{fig:ch02b_political}}{0.9\linewidth}

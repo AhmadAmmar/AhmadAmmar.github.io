@@ -1,8 +1,8 @@
-\section{Seeing the ground: satellite images of Quetta}
+\chapter{Seeing the ground: satellite images of Quetta}
 \label{sec:sat}
 \goal{Find and download free satellite images for your study area; show them in true colour, false colour and radar;
 read elevation and land cover; and tell water, crops, bare soil, rock, snow, cloud, built-up land and trees apart.}
-\subsection{Where the images come from: STAC catalogues}
+\section{Where the images come from: STAC catalogues}
 Most free satellite archives are now searchable through \textbf{STAC} (SpatioTemporal Asset Catalogs): you give a place,
 a date range and a cloud limit; the catalogue returns scenes as cloud-optimised files QGIS can read directly. In the
 \menu{Browser}, right-click \menu{STAC > New STAC Connection} and add, for example, \emph{Earth Search}
@@ -16,7 +16,7 @@ cloud-free; two tiles mosaicked to cover the valley.
 \item \textbf{Copernicus DEM}, 30 m elevation; \textbf{ESA WorldCover 2021}, 10 m land cover.
 \end{itemize}
 
-\subsection{How a satellite sees}
+\section{How a satellite sees}
 The Sun lights the ground; each surface reflects each colour of light differently, its \emph{spectral signature}.
 Sentinel-2 measures 13 bands, from blue through red, the \emph{red edge} and \emph{near-infrared} (NIR) we cannot see,
 to \emph{short-wave infrared} (SWIR). A computer screen has three colour channels, so a picture of the ground is always
@@ -25,14 +25,14 @@ with \emph{Multiband color} (Fig.~\ref{fig:ch05_sym}).
 
 \shot{ch05_sym}{\menu{Layer Properties > Symbology} for a satellite image. (1) render type Multiband color; (2)--(4) which band goes to red, green and blue; (5) how values are stretched to brightness.\label{fig:ch05_sym}}{\linewidth}
 
-\subsection{True colour: red, green, blue (bands 4, 3, 2)}
+\section{True colour: red, green, blue (bands 4, 3, 2)}
 Fig.~\ref{fig:ch05_true} shows the valley roughly as the eye would see it. The city is the grey-brown fabric in the
 middle; the dark ridges are the Murdar range to the east and Chiltan to the west; the pale fans below them are gravel
 washed down by floods. Green is rare: orchards and fields show as small dark patches along the valley floor.
 
 \shot{ch05_true}{Sentinel-2 true colour (red = band 4, green = band 3, blue = band 2), 27 September 2025. City in grey-brown, ranges dark, alluvial fans pale.\label{fig:ch05_true}}{0.9\linewidth}
 
-\subsection{False colour: near-infrared, red, green (bands 8, 4, 3)}
+\section{False colour: near-infrared, red, green (bands 8, 4, 3)}
 Healthy leaves reflect near-infrared strongly, so in this composite \textbf{vegetation is bright red}
 (Fig.~\ref{fig:ch05_cir}). The red specks are orchards, irrigated fields and the few parks; built-up land is cyan-grey;
 bare soil and rock are tan to brown; water is near black. Only 2.3\% of Quetta City tehsil has a vegetation index (NDVI)
@@ -40,21 +40,21 @@ above 0.3: this is a dry valley whose green depends on groundwater and karez.
 
 \shot{ch05_cir}{False colour near-infrared composite (8, 4, 3): vegetation red, built-up land cyan-grey, bare ground tan.\label{fig:ch05_cir}}{0.9\linewidth}
 
-\subsection{Short-wave infrared: geology and moisture (bands 12, 8, 4)}
+\section{Short-wave infrared: geology and moisture (bands 12, 8, 4)}
 SWIR responds to minerals and water content. In Fig.~\ref{fig:ch05_swir}, limestone and shale of the ranges appear in
 distinct hues, so rock formations can be traced; moist soil is darker than dry; vegetation is green and built-up land
 purple-brown. Geologists and soil scientists use these bands to map what lies under thin cover.
 
 \shot{ch05_swir}{SWIR composite (12, 8, 4): rock types separate by colour; vegetation green; settlement purple-brown.\label{fig:ch05_swir}}{0.9\linewidth}
 
-\subsection{Snow and cloud in winter (bands 11, 8, 4)}
+\section{Snow and cloud in winter (bands 11, 8, 4)}
 Snow and cloud are both white in true colour. In SWIR, snow absorbs strongly and cloud does not: with SWIR in the red
 channel, \textbf{snow is cyan-blue and cloud is white} (Fig.~\ref{fig:ch05_snow}). On 19 February 2026 snow lay on
 the high ridges: 95\% of the snowy pixels are above 2,600 m (median 2,840 m, from the DEM below); it covered only 1.6\% of Quetta City tehsil (snow index NDSI above 0.4).
 
 \shot{ch05_snow}{Winter composite (11, 8, 4), 19 February 2026: snow on the ranges in cyan, distinct from cloud (white).\label{fig:ch05_snow}}{0.9\linewidth}
 
-\subsection{Radar: the ground's texture, day or night, through cloud (Sentinel-1)}
+\section{Radar: the ground's texture, day or night, through cloud (Sentinel-1)}
 Radar sends its own microwave pulses (5.6 cm wavelength for Sentinel-1) and records the echo, so it works at night and
 through cloud and dust. Brightness depends on roughness, slope facing the satellite, and moisture, not colour. Two
 \emph{polarisations} help: VV (sent and received vertically) and VH (sent vertically, received horizontally), which is
@@ -66,7 +66,7 @@ median backscatter over Quetta City is $-6.6$ dB in VV.
 
 \shot{ch05_radar}{Sentinel-1 radar, 31 August 2025 (VV in red and blue, VH in green): the city bright, smooth surfaces dark, slopes lit by the radar's viewing direction.\label{fig:ch05_radar}}{0.9\linewidth}
 
-\subsection{Elevation: the shape of the valley (Copernicus DEM)}
+\section{Elevation: the shape of the valley (Copernicus DEM)}
 A digital elevation model (DEM) stores a height in each cell. Shown as a \emph{hillshade} (\menu{Symbology > Hillshade},
 sun from the north-west) it reveals relief; with a \emph{Viridis} colour ramp on top (55\% opacity) it shows height
 (Fig.~\ref{fig:ch05_dem}). Quetta City tehsil runs from 1,588 m to 3,298 m, with a median of 1,832 m: the city fills a
@@ -75,7 +75,7 @@ basin floor, closed by ranges that hold the snow, feed the springs and channel t
 
 \shot{ch05_dem}{Copernicus DEM: hillshade with elevation colours (Viridis, about 1,600 m dark blue to 3,300 m yellow).\label{fig:ch05_dem}}{0.9\linewidth}
 
-\subsection{Land cover: a classified map (ESA WorldCover 2021)}
+\section{Land cover: a classified map (ESA WorldCover 2021)}
 A land-cover map has already turned spectral signatures into classes, using an algorithm trained on examples
 (Fig.~\ref{fig:ch05_wc}, with ESA's official colours via \menu{Symbology > Paletted/Unique values}). Inside Quetta City
 tehsil: bare or sparse vegetation 60.9\%, built-up 18.7\%, shrubland 7.7\%, grassland 6.7\%, cropland 5.7\%, water
@@ -89,7 +89,7 @@ dry places it is lower.
 
 \shot{ch05_wc}{ESA WorldCover 2021 with ESA's palette: built-up red, bare grey, shrub orange, grass yellow, cropland pink, water blue.\label{fig:ch05_wc}}{0.9\linewidth}
 
-\subsection{Calculating with bands}
+\section{Calculating with bands}
 Bands are numbers, so they can be combined with the \menu{Raster Calculator} (Chapter on Quetta's built fabric shows
 the dialog). Two indices you will meet everywhere:
 \begin{itemize}
@@ -98,7 +98,7 @@ green vegetation. Median NDVI in Quetta City tehsil is 0.09 in September.
 \item \textbf{NDSI}, snow: \field{("B03" - "B11") / ("B03" + "B11")}; above about 0.4 is snow.
 \end{itemize}
 
-\subsection{Reading images critically}
+\section{Reading images critically}
 \begin{itemize}
 \item \textbf{One day is one day.} September shows the end of summer; February shows winter. Orchards, snow and
 water change through the year; compare dates before you conclude.

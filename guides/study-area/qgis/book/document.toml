@@ -1,0 +1,14 @@
+name = "qgis_book"
+title = "Know your study area with QGIS"
+subtitle = "From an empty screen to maps that answer questions about Quetta and Balochistan"
+author = "Know your study area"
+layouts = ["manual"]
+engine = "xelatex"
+source = "tex"
+figures = "figs"
+defines = ["preamble_book"]
+chapters = ["ch_intro", "ch00_window", "ch01_crs", "ch02_data", "ch02b_boundaries", "ch03_access", "ch04_map", "ch05_sat", "ch06_record", "ch07_questions"]
+
+[web]
+site_name = "Know your study area with QGIS"
+pdf_name = "Know_your_study_area_with_QGIS.pdf"
