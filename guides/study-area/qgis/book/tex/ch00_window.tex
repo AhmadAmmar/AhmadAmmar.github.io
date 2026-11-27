@@ -1,60 +1,91 @@
-\chapter{The QGIS window}
-QGIS opens with five areas (Fig.~\ref{fig:ch00_tour}). Learn their names now; every later step refers to them.
+\chapter{Installing QGIS and learning its window}
+\goal{Install QGIS, name the parts of its window, set a light interface, arrange the panels, and install plugins.}
+
+\section{Installation}
 \begin{enumerate}
-\item The \textbf{menu bar}: every command lives here, grouped by what it acts on (\menu{Layer}, \menu{Vector},
-\menu{Raster}, \menu{Processing}).
-\item The \textbf{toolbars}: shortcuts to the commonest commands. Hover over an icon to read its name.
-\item The \textbf{Browser} panel: your files, databases and web services, like a file explorer that understands maps.
-\item The \textbf{Layers} panel: what is in the current map, drawn from the bottom of the list up. Untick a layer to
-hide it; drag to reorder.
-\item The \textbf{map canvas}: the map itself. Scroll to zoom, drag with the hand tool to pan.
-\item The \textbf{status bar}: the coordinates under the mouse, the scale, and the project's coordinate reference
-system (CRS). Clicking the CRS opens the project's CRS settings.
+\item Open \url{https://qgis.org/download} and choose your operating system.
+\item Two versions are offered. The \emph{Long Term Release} (LTR) changes least and suits teaching and long projects;
+the \emph{Latest Release} has the newest tools. This book uses QGIS 4.2.3 (latest release, November 2026). On
+Windows, choose the standalone installer (an \field{.msi} file of more than 1~GB).
+\item Run the installer with the default options. It installs QGIS, the GDAL library used for reading and converting
+data, the GRASS and SAGA tool collections, and a Python environment used by plugins.
+\item Start \emph{QGIS 4.2.3} from the Start menu. On the first start QGIS creates a \emph{user profile}, a folder that
+holds settings, plugins and connections:
+\field{C:\textbackslash Users\textbackslash <name>\textbackslash AppData\textbackslash Roaming\textbackslash QGIS\textbackslash QGIS4\textbackslash profiles\textbackslash default}.
 \end{enumerate}
-\shot{ch00_tour}{The QGIS window. (1) menu bar; (2) toolbars; (3) Browser; (4) Layers; (5) map canvas; (6) project CRS.\label{fig:ch00_tour}}{\linewidth}
+
+\section{The parts of the window}
+The QGIS window has six areas (Fig.~\ref{fig:ch00_tour}). Later steps refer to them by these names.
+\begin{enumerate}
+\item The \textbf{menu bar}. Commands are grouped by the type of object they act on: \menu{Layer}, \menu{Vector},
+\menu{Raster}, \menu{Processing}.
+\item The \textbf{toolbars}: buttons for frequent commands. Holding the mouse over a button shows its name.
+\item The \textbf{Browser} panel: files, databases and web services, organised like a file explorer.
+\item The \textbf{Layers} panel: the layers of the current map. Layers are drawn from the bottom of the list upwards;
+the check box shows or hides a layer, and dragging changes the order.
+\item The \textbf{map canvas}. The mouse wheel zooms; dragging with the \emph{Pan} tool moves the map.
+\item The \textbf{status bar}: the coordinate under the mouse, the map scale, and the coordinate reference system
+(CRS) of the project (Chapter~\ref{ch:crs}). Clicking the CRS code opens the project's CRS settings.
+\end{enumerate}
+\shot{ch00_tour}{The QGIS window: (1) menu bar; (2) toolbars; (3) Browser panel; (4) Layers panel; (5) map canvas;
+(6) project CRS in the status bar.\label{fig:ch00_tour}}{\linewidth}
+
 \section{A light interface}
-Screenshots, printouts and projectors read better with dark text on a light background. Open
-\menu{Settings > Options > General} (Fig.~\ref{fig:ch00_options}), set \menu{UI theme} to \emph{default} and
-\menu{Style} to \emph{Fusion}, and restart QGIS. On Windows in dark mode, QGIS 4 follows the system colours even with
-the default theme; either switch Windows to light mode (\menu{Windows Settings > Personalisation > Colours}) or keep
-the small \field{startup.py} file supplied with this guide in your QGIS profile folder (\menu{Settings > User
-Profiles > Open Active Profile Folder}, then \field{python}).
+Dark text on a light background prints and projects more legibly, and the screenshots in this book use it.
+\begin{enumerate}
+\item Open \menu{Settings > Options} and select the \menu{General} page (Fig.~\ref{fig:ch00_options}).
+\item Set \menu{UI theme} to \emph{default} and \menu{Style} to \emph{Fusion}, then restart QGIS.
+\item On Windows in dark mode, QGIS 4 follows the system colours even with the default theme. Either switch Windows
+to light mode (\menu{Settings > Personalisation > Colours > Choose your mode: Light}) or place a file
+\field{startup.py} in the \field{python} folder of the user profile (\menu{Settings > User Profiles > Open Active
+Profile Folder}) containing the three lines given in Appendix~\ref{app:startup}.
+\end{enumerate}
+\shot{ch00_options}{\menu{Settings > Options}: (1) the General page; (2) UI theme; (3) Style. Both take effect after
+a restart.\label{fig:ch00_options}}{\linewidth}
 
-
-\shot{ch00_options}{\menu{Settings > Options}. (1) the General page; (2) UI theme; (3) Style.\label{fig:ch00_options}}{\linewidth}
-
-\section{Make room for the Layers panel}
-On a laptop screen the Browser and Layers panels share the left side and the layer list is cramped. Three ways to
-give it room:
+\section{Arranging the panels}
+On a laptop screen the Browser and Layers panels share the left side. To give the Layers panel more room:
 \begin{itemize}
-\item drag the thin bar between the two panels (just above the word \emph{Layers}) upwards;
-\item close the Browser with its \textbf{×} (you can bring it back from \menu{View > Panels > Browser}, or with
-\menu{Ctrl + 2}); the Layers panel is \menu{Ctrl + 1};
-\item float a panel with its \emph{undock} button (the small square beside the ×) and drop it anywhere.
+\item drag the divider between the two panels upwards;
+\item close the Browser with the \textbf{×} at the right of its title. \menu{View > Panels} lists every panel; a tick
+means the panel is shown (Fig.~\ref{fig:ch00_panels}). The keyboard shortcuts are \menu{Ctrl + 1} for Layers and
+\menu{Ctrl + 2} for Browser;
+\item detach a panel with the button beside its \textbf{×} and place it anywhere on the screen.
 \end{itemize}
-Fig.~\ref{fig:ch00_panels} shows the \menu{View > Panels} list: every panel QGIS has, each switched on or off by a
-tick. After closing the Browser, the Layers panel fills the whole left side (Fig.~\ref{fig:ch00_layers_tall}).
+With the Browser closed, the Layers panel occupies the whole left side (Fig.~\ref{fig:ch00_layers_tall}).
+\shot{ch00_panels}{\menu{View > Panels}: (1) Browser; (2) Layers. A tick shows that the panel is open.\label{fig:ch00_panels}}{\linewidth}
+\shot{ch00_layers_tall}{The Browser panel closed; the Layers panel (1) uses the full height.\label{fig:ch00_layers_tall}}{\linewidth}
 
-\shot{ch00_panels}{\menu{View > Panels}. (1) Browser; (2) Layers. A tick means the panel is shown.\label{fig:ch00_panels}}{0.45\linewidth}
+\chapter{Plugins}
+\goal{Find, assess, install and update plugins.}
+A \emph{plugin} is a program, written by a member of the QGIS community, that adds tools to QGIS. Plugins in the
+official repository are free and are reviewed before publication, but the review is limited.
 
-\shot{ch00_layers_tall}{The Browser closed: the Layers panel (1) now has the whole left side.\label{fig:ch00_layers_tall}}{\linewidth}
+\begin{enumerate}
+\item Open \menu{Plugins > Manage and Install Plugins} (Fig.~\ref{fig:ch00_pluginmenu}).
+\item In the Plugin Manager, select \menu{All} (Fig.~\ref{fig:ch00_pm}, \textbf{1}).
+\item Type the plugin name into the search box (\textbf{2}), for example \field{QuickOSM}, a plugin that downloads
+OpenStreetMap data through a form (Chapter~\ref{ch:data}).
+\item Select the plugin in the list (\textbf{3}) and read its description: author, number of downloads, date of the
+last update, and the address of its source code.
+\item Click \menu{Install Plugin}. For a plugin that is already installed the button reads \menu{Reinstall Plugin}
+(\textbf{4}). The plugin adds a menu entry (QuickOSM appears under \menu{Vector}) and usually a toolbar button.
+\end{enumerate}
+\shot{ch00_pluginmenu}{The \menu{Plugins} menu: (1) \menu{Manage and Install Plugins}.\label{fig:ch00_pluginmenu}}{\linewidth}
+\shot{ch00_pm}{The Plugin Manager: (1) all plugins; (2) the search box with \emph{QuickOSM}; (3) the plugin in the
+list; (4) the install button, here \menu{Reinstall Plugin} because QuickOSM is already installed.\label{fig:ch00_pm}}{\linewidth}
 
-\chapter{Plugins: adding abilities to QGIS}
-A plugin is a small program written by someone in the QGIS community that adds a tool. They are free, installed
-from inside QGIS, and reviewed (lightly) before they appear in the official list. Open \menu{Plugins > Manage and
-Install Plugins} (Fig.~\ref{fig:ch00_pluginmenu}).
+\paragraph{Plugins used in this book.} QuickOSM (OpenStreetMap queries), QuickMapServices (basemaps),
+Semi-Automatic Classification Plugin (satellite download and pre-processing), OpenTopography DEM Downloader and
+SRTM-Downloader (elevation). Some plugins need additional Python libraries; the Semi-Automatic Classification Plugin
+asks to install \field{remotior-sensus} and \field{scikit-learn} on its first start.
 
-\shot{ch00_pluginmenu}{The Plugins menu. (1) Manage and Install Plugins.\label{fig:ch00_pluginmenu}}{0.45\linewidth}
+\paragraph{Assessing a plugin.} A plugin runs with the same permissions as your user account. Prefer plugins with many
+downloads, a recent update, a named author and a public source-code repository; the description panel shows all
+four. Experimental plugins are hidden unless \menu{Settings > Show also experimental plugins} is ticked.
+\menu{Installed} lists installed plugins; \menu{Upgradeable} lists those with newer versions.
 
-The Plugin Manager (Fig.~\ref{fig:ch00_pm}) lists every plugin. Choose \menu{All} \textbf{(1)}, type a name or a
-task in the search box \textbf{(2)}, for example \emph{QuickOSM}, which downloads OpenStreetMap data through a
-simple form, select it, read its description and click \menu{Install Plugin} \textbf{(3)}. Installed plugins are
-listed under \menu{Installed}, add a menu entry (QuickOSM is under \menu{Vector}) and usually a toolbar icon. This
-guide also uses \emph{QuickMapServices} (basemaps); satellite images come through QGIS's built-in STAC support, with
-no plugin.
-
-\paragraph{Should you trust a plugin?} A plugin is code that runs on your computer with your permissions. Prefer
-plugins with many downloads, a recent update, a named author and a public code repository; the description panel
-shows all four. Experimental plugins are hidden unless enabled in \menu{Settings}, for good reason.
-
-\shot{ch00_pm}{Plugin Manager searching for QuickOSM. (1) All plugins; (2) search box; (3) Install Plugin.\label{fig:ch00_pm}}{\linewidth}
+\checklist{
+\item QGIS starts with a light interface.
+\item I can name the six parts of the window.
+\item QuickOSM is listed under \menu{Installed} and appears in the \menu{Vector} menu.}

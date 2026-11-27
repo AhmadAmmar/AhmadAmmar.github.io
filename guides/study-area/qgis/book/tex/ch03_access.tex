@@ -1,90 +1,104 @@
-\chapter{A workspace that works for you, and maps that work for everyone}
-\goal{Set QGIS up so it is comfortable for your eyes, hands and attention; and make maps that people with colour
-blindness, low vision, dyslexia or attention differences can read.}
+\chapter{Accessible workspaces and accessible maps}
+\goal{Configure QGIS for comfortable work, test a map for colour-vision deficiency, and design maps and labels that
+remain legible for readers with colour-vision deficiency, low vision, dyslexia or attention difficulties.}
 
-About one man in twelve and one woman in two hundred has some colour-vision deficiency, mostly difficulty telling red
-from green. Many more read on small phone screens, in bright sun, through photocopies, or with a screen reader. Others
-find dense, cluttered pages exhausting. A map that works for them is clearer for everyone.
+\section{Concepts}
+\begin{description}
+\item[Colour-vision deficiency] A reduced ability to distinguish some colours. About one man in twelve and one woman
+in two hundred are affected, most often in distinguishing red from green. \emph{Deuteranopia} (absence of
+green-sensitive cones) and \emph{protanopia} (absence of red-sensitive cones) are the common forms;
+\emph{achromatopsia} is the absence of colour vision.
+\item[Contrast ratio] The ratio of the relative luminance of two colours, from 1:1 (identical) to 21:1 (black on
+white). The Web Content Accessibility Guidelines (WCAG 2.1) require at least 4.5:1 for normal text.
+\item[Redundant encoding] Expressing a category by two independent visual variables, for example colour and pattern,
+so that the information survives if one of them is not perceived.
+\end{description}
 
-\section{Make QGIS comfortable}
+\section{Configuring QGIS}
 \begin{itemize}
-\item \textbf{Bigger text and icons}: \menu{Settings > Options > General}, \emph{Font size} and \emph{Icon size}
-(Fig.~\ref{fig:ch03_font}). 11--12 pt and 32 px icons are easier on a laptop; restart QGIS to apply.
-\item \textbf{Fewer things on screen}: close panels you are not using (Chapter 0); a calm screen is easier to work in.
-\item \textbf{One profile per kind of work}: \menu{Settings > User Profiles > New Profile} gives a separate QGIS with its
-own panels, plugins and settings, e.g. a minimal teaching profile and a full analysis profile.
-\item \textbf{The keyboard instead of the mouse}: \menu{Settings > Keyboard Shortcuts} lists and changes every shortcut;
-\menu{Ctrl + K} searches every command by name, so you need not remember where it lives.
+\item \textbf{Text and icon size}: \menu{Settings > Options > General}, \menu{Icon size} and \menu{Font size}
+(Fig.~\ref{fig:ch03_font}). On a laptop, 11--12~pt text and 24--32~px icons are easier to read. Restart QGIS to apply.
+\item \textbf{Fewer panels}: close panels not in use (Chapter~1) to reduce visual load.
+\item \textbf{Separate profiles}: \menu{Settings > User Profiles > New Profile} creates an independent QGIS
+configuration with its own panels, plugins and settings, for example a minimal profile for teaching.
+\item \textbf{Keyboard}: \menu{Settings > Keyboard Shortcuts} lists and changes shortcuts; the locator bar
+(\menu{Ctrl + K}) finds any command by name.
 \end{itemize}
+\shot{ch03_font}{\menu{Settings > Options > General}: (1) icon size; (2) interface font; (3) font size.\label{fig:ch03_font}}{\linewidth}
 
-\shot{ch03_font}{\menu{Settings > Options > General}. (1) icon size; (2) interface font; (3) font size.\label{fig:ch03_font}}{\linewidth}
-
-\section{Check your colours with the colour-blindness preview}
-QGIS can show the map as people with common colour-vision deficiencies see it: \menu{View > Preview Mode}
-(Fig.~\ref{fig:ch03_preview_menu}). Try it on the hospital-access map from the hospital chapter, which used
-\textbf{red} for ``far from a hospital'' and \textbf{green} for ``near''. In normal vision the two zones are obvious
-(Fig.~\ref{fig:ch03_rg_normal}); with \emph{deuteranope} simulation, the commonest red--green deficiency, they become
-two similar muddy tones (Fig.~\ref{fig:ch03_rg_deut}). The map's whole message disappears for about 8\% of men.
-
-\shot{ch03_preview_menu}{\menu{View > Preview Mode}. (1) deuteranopia (green-weak, the commonest); (2) protanopia (red-weak); (3) greyscale, as on a photocopier.\label{fig:ch03_preview_menu}}{0.55\linewidth}
-
-\shot{ch03_rg_normal}{The hospital-access map in normal colour vision: red is farther than 2 km from a hospital, green within 2 km.\label{fig:ch03_rg_normal}}{0.8\linewidth}
-
-\shot{ch03_rg_deut}{The same map simulated for deuteranopia: the red and green zones become similar olive tones.\label{fig:ch03_rg_deut}}{0.8\linewidth}
-
-\section{Fix it: two signals, not one}
-Change three things (Fig.~\ref{fig:ch03_fix_normal} and Fig.~\ref{fig:ch03_fix_deut}):
+\section{Testing a map with the colour-vision preview}
+\menu{View > Preview Mode} redraws the map as perceived with a colour-vision deficiency
+(Fig.~\ref{fig:ch03_preview_menu}). The test map is the hospital-access map of Chapter~\ref{ch:questions}, which
+uses red for areas more than 2~km from a hospital and green for areas within 2~km
+(Fig.~\ref{fig:ch03_rg_normal}).
 \begin{enumerate}
-\item \textbf{A colour pair that survives colour blindness}: blue and orange differ in brightness as well as hue, so
-they stay distinct for all common deficiencies and in greyscale. Good ready-made choices are the
-\emph{ColorBrewer} schemes marked colour-blind safe, and \emph{Viridis} or \emph{Cividis} for continuous values
-(in the colour-ramp list of \menu{Symbology}).
-\item \textbf{A second signal}: a hatch pattern on the ``far'' zone (\menu{Symbology}, add a symbol layer of type
-\emph{Line pattern fill}). Shape, pattern, size or a label should carry the meaning as well as colour.
-\item \textbf{Words on the map}: label the zones (``more than 2 km from a hospital'') instead of relying on the legend.
+\item Choose \menu{View > Preview Mode > Simulate Deuteranopia Color Blindness (No Green)}.
+\item Compare the two zones. Under the simulation both become olive of similar lightness
+(Fig.~\ref{fig:ch03_rg_deut}); the distinction on which the map depends is lost.
+\item Repeat with \menu{Simulate Protanopia} and \menu{Simulate Achromatopsia (Grayscale)}, which also approximates a
+black-and-white photocopy.
+\item Return to \menu{Normal} when finished.
 \end{enumerate}
+\shot{ch03_preview_menu}{\menu{View > Preview Mode}: (1) deuteranopia; (2) protanopia; (3) achromatopsia (greyscale).\label{fig:ch03_preview_menu}}{\linewidth}
+\shot{ch03_rg_normal}{The hospital-access map with normal colour vision: red, more than 2~km from a hospital; green,
+within 2~km; crosses, hospitals.\label{fig:ch03_rg_normal}}{\linewidth}
+\shot{ch03_rg_deut}{The same map with deuteranopia simulated: both zones appear olive.\label{fig:ch03_rg_deut}}{\linewidth}
 
-\shot{ch03_fix_normal}{The redesigned map, normal vision: blue within 2 km, hatched orange farther away.\label{fig:ch03_fix_normal}}{0.8\linewidth}
+\paragraph{Note on the figures.} QGIS applies the preview to the screen only. For the simulated figures in this book,
+the same transformation that QGIS uses (conversion from RGB to cone responses, removal of one cone type, and
+conversion back) was applied to the map area of the screenshot.
 
-\shot{ch03_fix_deut}{The redesigned map simulated for deuteranopia: the two zones stay distinct in tone and pattern.\label{fig:ch03_fix_deut}}{0.8\linewidth}
+\section{Redesigning the map}
+\begin{enumerate}
+\item \textbf{Colours that differ in lightness.} Replace red and green with blue (\field{\#2c7bb6}) and orange
+(\field{\#fdae61}). They differ in lightness as well as hue and remain distinct under all common deficiencies and in
+greyscale. For categories, the ColorBrewer schemes marked colour-blind safe are suitable; for continuous values, the
+\emph{Viridis} and \emph{Cividis} ramps (\menu{Symbology}, colour ramp list).
+\item \textbf{A second visual variable.} In \menu{Symbology} of the ``more than 2~km'' layer, add a symbol layer
+(\textbf{+}) of type \emph{Line pattern fill}, angle 45°, spacing 2.2~mm. The pattern distinguishes the zones without
+colour.
+\item \textbf{Labels.} Label the zones (``more than 2~km from a hospital'') rather than relying on the legend alone.
+\end{enumerate}
+Figs~\ref{fig:ch03_fix_normal} and~\ref{fig:ch03_fix_deut} show the result: under deuteranopia the zones remain
+distinct by lightness and pattern.
+\shot{ch03_fix_normal}{The redesigned map with normal colour vision: blue within 2~km; hatched orange farther.\label{fig:ch03_fix_normal}}{\linewidth}
+\shot{ch03_fix_deut}{The redesigned map with deuteranopia simulated: the zones remain distinct.\label{fig:ch03_fix_deut}}{\linewidth}
 
-\section{Text that everyone can read}
-Labels live in \menu{Layer Properties > Labels} (Fig.~\ref{fig:ch03_labels}). Choose \emph{Single Labels}
-\textbf{(1)}, the column to show \textbf{(2)}, and on the \emph{Buffer} page \textbf{(3)} draw a white halo around the
-text so it stays readable over any background. Rules of thumb:
+\section{Labels}
+Labels are set in \menu{Layer Properties > Labels} (Fig.~\ref{fig:ch03_labels}): choose \emph{Single Labels}
+(\textbf{1}), the field to display (\textbf{2}), and on the \emph{Buffer} page (\textbf{3}) a white buffer of about
+1~mm, which keeps text legible over any background.
 \begin{itemize}
-\item \textbf{Contrast}: dark text on light, at least 4.5:1 (the WCAG standard for web text); check pairs with a free
-contrast checker. Avoid grey text on grey basemaps.
-\item \textbf{Size}: at least 8 pt on paper, 12 px on screen; place names one or two steps larger than notes.
-\item \textbf{Typeface}: a plain sans serif (Arial, Source Sans, Noto Sans). Noto has Urdu, Arabic and Devanagari, so
-bilingual labels match.
-\item \textbf{Few, horizontal labels}: no rotated or curved text unless following a road or river; do not label
-everything.
+\item \textbf{Contrast}: at least 4.5:1 between text and background. Avoid grey text on grey basemaps.
+\item \textbf{Size}: at least 8~pt on paper and 12~px on screen; place names one or two steps larger than annotations.
+\item \textbf{Typeface}: a sans-serif family with the scripts needed. The Noto family covers Latin, Urdu (Noto
+Nastaliq Urdu), Arabic and Devanagari, so bilingual labels match (Section~\ref{sec:urdu}).
+\item \textbf{Orientation and number}: horizontal text, except along roads and rivers; label only what the map needs.
 \end{itemize}
+\shot{ch03_labels}{\menu{Layer Properties > Labels}: (1) \emph{Single Labels}; (2) the field to display; (3) the
+\emph{Buffer} page.\label{fig:ch03_labels}}{\linewidth}
 
-\shot{ch03_labels}{\menu{Layer Properties > Labels}. (1) single labels; (2) the column to show; (3) the Buffer page, for a halo around the text.\label{fig:ch03_labels}}{\linewidth}
-
-\section{Maps and documents for different minds}
-Dyslexic, autistic, ADHD and anxious readers, and anyone tired or reading in a second language, are helped by the same
-things. They are also simply good design.
+\section{Design for readers with dyslexia or attention difficulties}
+The following measures help readers with dyslexia, autism, attention-deficit disorders or anxiety, and readers who
+are tired or reading in a second language.
 \begin{itemize}
-\item \textbf{One message per map}, stated in the title as a sentence (``42\% of Quetta City lives more than 2 km from a
-hospital''), not a label (``Hospital access'').
-\item \textbf{Little clutter}: five to seven classes at most; a quiet, light basemap; remove layers that do not serve
-the message. White space is not wasted space.
-\item \textbf{Predictable layout}: title top left, map, then legend, scale and sources in the same places on every map
-in a series. Readers learn where to look once.
-\item \textbf{Plain words}: ``within 2 km'' rather than ``in the buffer''; explain abbreviations once, beside the map.
-\item \textbf{No motion or flashing} in web maps unless the reader starts it; give a still version.
-\item \textbf{Alternatives}: a short text summary or table of the map's finding for screen-reader users, and alt text
-when you put the map in a document or web page.
+\item \textbf{One message per map}, stated in the title as a finding (``42\% of Quetta City's population lives more
+than 2~km from a hospital''), not as a topic (``Hospital access'').
+\item \textbf{Limited classes and layers}: five to seven classes at most, a light basemap, and no layers that do not
+support the message.
+\item \textbf{Consistent layout}: title at the top left, then map, legend, scale bar and sources in the same positions
+on every map of a series.
+\item \textbf{Plain wording}: ``within 2~km'' rather than ``in the buffer''; abbreviations defined beside the map.
+\item \textbf{No automatic animation} in web maps, and a static alternative.
+\item \textbf{Text alternatives}: a short summary or table of the finding, and alternative text when the map is placed
+in a document or web page.
 \end{itemize}
-This book follows the same rules: one goal per chapter, the same Goal--Steps--Check rhythm everywhere, a sans-serif
-type, left-aligned text and wide line spacing, and a caption describing every screenshot.
+This book applies the same rules: a goal per chapter, the same sequence of goal, steps and check, a sans-serif
+typeface, left-aligned text with wide line spacing, and a descriptive caption for every screenshot.
 
 \checklist{
-\item I can change QGIS's font and icon size and close panels I do not need.
-\item I checked a map with \menu{View > Preview Mode > Deuteranopia} and greyscale.
-\item My map's meaning is carried by something besides colour (pattern, shape or words).
-\item Labels have a halo, are at least 8 pt and contrast with the background.
-\item The title states the finding in one sentence.}
+\item I set the QGIS font and icon size and closed unused panels.
+\item I tested a map with the deuteranopia and greyscale previews.
+\item The map's categories are distinguished by lightness and by a second variable.
+\item Labels have a buffer, are at least 8~pt, and have a contrast of at least 4.5:1.
+\item The title states the finding.}

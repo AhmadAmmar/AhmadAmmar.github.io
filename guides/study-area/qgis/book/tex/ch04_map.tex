@@ -1,59 +1,84 @@
-\chapter{A district and political map of Quetta}
-\goal{Make a complete, readable map of Quetta district: its three tehsils with names in English and Urdu, the city
-boundary, main roads and an inset showing where Quetta is in Pakistan; then lay it out with every element a reader
-needs and export it.}
-\section{Names in two scripts: the Field calculator}\label{sec:fieldcalc}
-The HDX tehsils have English names only. Add an Urdu name with the \menu{Field calculator} (Fig.~\ref{fig:ch04_fc}):
-a new text field \field{name\_ur} and the expression
-\begin{center}\field{CASE WHEN "adm3\_name" = 'Panjpai' THEN '\urdu{پنجپائی}' WHEN "adm3\_name" = 'Quetta City' THEN '\urdu{کوئٹہ شہر}' WHEN "adm3\_name" = 'Quetta Saddar' THEN '\urdu{کوئٹہ صدر}' END}\end{center}
-The three names, in Nastaliq: \urdu{پنجپائی} (Panjpai), \urdu{کوئٹہ شہر} (Quetta City) and \urdu{کوئٹہ صدر} (Quetta Saddar). QGIS handles right-to-left
-text and joined letters in fields and labels; use a font that contains Urdu, such as Noto Nastaliq Urdu or Noto Naskh Arabic.
-For more than a few names, keep them in a spreadsheet and join it by P-code (\menu{Layer Properties > Joins}).
-Check spellings with people from the place: official, local and colonial names differ, and the choice is political.
+\chapter{A district map of Quetta}
+\goal{Produce a complete map of Quetta district with bilingual tehsil names, the city boundary, main roads and a
+locator inset; assemble it in a print layout with all required elements; and export it.}
 
-\shot{ch04_fc}{Field calculator adding Urdu names. (1) new field name; (2) type text (string); (3) the CASE expression.\label{fig:ch04_fc}}{0.85\linewidth}
+\section{Concepts}
+\begin{description}
+\item[Field Calculator] A tool that creates or updates an attribute field from an expression evaluated for each
+feature.
+\item[Print layout] A page composed of items (map, legend, scale bar, labels, pictures) for printing or export,
+separate from the map canvas used for work.
+\item[Map item] A frame in a print layout that displays the map; it has its own extent, scale and, optionally, a fixed
+set of layers.
+\end{description}
+
+\section{Adding Urdu names with the Field Calculator}\label{sec:fieldcalc}
+The HDX tehsils carry English names only.
+\begin{enumerate}
+\item Select the tehsil layer and open the Field Calculator (\menu{Ctrl + I} in the attribute table, or the toolbar
+button). Fig.~\ref{fig:ch04_fc}.
+\item Tick \menu{Create a new field}. Enter \field{name\_ur} as \menu{Output field name} (\textbf{1}) and choose
+\menu{Text (string)} as \menu{Output field type} (\textbf{2}).
+\item Enter the expression (\textbf{3}):
+\begin{center}\field{CASE WHEN "adm3\_name" = 'Panjpai' THEN '\urdu{پنجپائی}' WHEN "adm3\_name" = 'Quetta City' THEN '\urdu{کوئٹہ شہر}' WHEN "adm3\_name" = 'Quetta Saddar' THEN '\urdu{کوئٹہ صدر}' END}\end{center}
+\item Press \menu{OK}, then save the layer edits (\menu{Ctrl + S} in the attribute table).
+\end{enumerate}
+QGIS stores Urdu text in UTF-8 and displays it right to left with joined letters, provided the font used contains the
+Urdu characters (Section~\ref{sec:urdu}). For more than a few names, keep them in a spreadsheet with the P-code and
+join the spreadsheet to the layer (\menu{Layer Properties > Joins}). Official, local and historical spellings
+differ; confirm the spellings with speakers from the area and state the source.
+\shot{ch04_fc}{The Field Calculator: (1) output field name \field{name\_ur}; (2) output field type, text; (3) the
+expression editor with the CASE expression.\label{fig:ch04_fc}}{\linewidth}
 
 \input{ch04b_urdu}
 
-\section{The print layout: from map to page}
-The map window is for working; a \textbf{print layout} is the page others will read. \menu{Project > New Print Layout}
-opens the Layout designer (Fig.~\ref{fig:ch04_designer}). Build the page in this order, always the same, so it becomes
-habit:
+\section{The print layout}
+\menu{Project > New Print Layout} asks for a name and opens the Layout Designer (Fig.~\ref{fig:ch04_designer}). Add
+the items in a fixed order:
 \begin{enumerate}
-\item \textbf{Map} \textbf{(1)}: drag a rectangle; in \emph{Item Properties} \textbf{(6)} set the scale or extent, and
-tick \emph{Lock layers} so later changes in the main window do not alter this map.
-\item \textbf{Legend} \textbf{(2)}: untick \emph{Auto update}, remove layers the reader does not need, and rename
-layers in plain words (``Main roads'', not \field{highway\_all\_lines}).
-\item \textbf{Scale bar} \textbf{(3)}: round numbers (0, 10, 20 km), units written out.
-\item \textbf{Title and notes} \textbf{(4)}: the title states the finding; a smaller line says what is shown and where it
-comes from.
-\item \textbf{Inset map}: a second map item showing the whole country, with an \emph{Overview} of the main map so
-readers who do not know Balochistan can place it.
-\item \textbf{North arrow, sources, date, projection}.
+\item \textbf{Map} (\textbf{1}): drag a rectangle on the page. In \menu{Item Properties} (\textbf{6}) set the scale or
+extent, and tick \menu{Lock layers} so that later changes in the main window do not alter this map.
+\item \textbf{Legend} (\textbf{2}): untick \menu{Auto update}, remove layers the reader does not need, and rename layers
+in plain language (``Main roads'' rather than \field{highway\_all\_lines}).
+\item \textbf{Scale bar} (\textbf{3}): segments of round length (0, 10, 20~km), with units written out.
+\item \textbf{Title and notes} (\textbf{4}): a title that states the finding, and a note on content, sources and date.
+\item \textbf{Locator inset}: a second map item showing Pakistan, with an \menu{Overview} of the main map
+(\menu{Item Properties > Overviews}), so that readers can locate the study area.
+\item \textbf{North arrow, sources, date and CRS}.
 \end{enumerate}
-The \emph{Items} panel \textbf{(5)} lists everything on the page; select, lock and hide items there. Use
-\menu{View > Smart Guides} and \menu{Arrange > Align} to line items up, and keep the same positions on every map of a
-series. Save a finished layout as a template (\menu{Layout > Save as Template}) and start the next one from it.
+The \menu{Items} panel (\textbf{5}) lists the items on the page; items can be selected, locked and hidden there.
+\menu{View > Smart Guides} and \menu{Arrange > Align} position items consistently. Save a finished layout with
+\menu{Layout > Save as Template} and base subsequent maps of a series on it.
+\shot{ch04_designer}{The Layout Designer: (1) Add Map; (2) Add Legend; (3) Add Scale Bar; (4) Add Label; (5) the
+Items panel; (6) Item Properties of the selected item.\label{fig:ch04_designer}}{\linewidth}
 
-\shot{ch04_designer}{The Layout designer. (1) add map; (2) add legend; (3) add scale bar; (4) add label (title and notes); (5) the Items panel; (6) Item Properties for the selected item.\label{fig:ch04_designer}}{\linewidth}
+\section{Export}
+\menu{Layout > Export as Image} produces a PNG; 200--300~dpi is suitable for documents and slides.
+\menu{Layout > Export as PDF} keeps text and lines sharp at any magnification; under \menu{Text export} choose
+\emph{Always export texts as text objects} so that text can be searched (Section~\ref{sec:urdu} describes the
+behaviour of Urdu text). Fig.~\ref{fig:ch04_final} shows the finished layout.
+\shot{ch04_final}{The finished layout in the Layout Designer: the three HDX tehsils with English and Urdu names, the
+OpenStreetMap city boundary (dashed), main roads, a locator inset of Pakistan, legend, scale bar, north arrow and
+sources.\label{fig:ch04_final}}{\linewidth}
 
-\section{Export and check}
-\menu{Layout > Export as Image} (PNG at 200--300 dpi for documents and slides) or \menu{Export as PDF} (keeps text and
-lines sharp at any zoom; tick \emph{Always export as vectors}). Fig.~\ref{fig:ch04_final} is the result.
-\shot{ch04_final}{The finished Quetta district map, exported from the layout: three HDX tehsils labelled in English and Urdu, the OpenStreetMap city boundary dashed, main roads, an inset of Pakistan, legend, scale bar, north arrow and sources.\label{fig:ch04_final}}{\linewidth}
+\checkbox{Before distributing the map: the message can be stated in one sentence after five seconds of viewing; the
+map remains legible under \menu{View > Preview Mode > Simulate Deuteranopia} and greyscale; every label is legible
+at the printed size; sources, date and CRS appear on the page.}
 
-\checkbox{Before you share the map, look at it as a stranger would. Can you say its message in one sentence after five
-seconds? Does it survive \menu{View > Preview Mode > Deuteranopia} and greyscale? Is every label readable at the size
-it will be printed or shown? Are the sources, date and projection on the page? Is there anything you could remove?}
-
-\paragraph{Reading this map critically.} The tehsil lines are official, but the city line is a volunteer's: the two
-disagree because ``Quetta City'' means an administrative tehsil to one and a built-up place to the other. The road
-layer shows only roads tagged trunk, primary or secondary, a choice that makes the city's grid vanish. The inset shows
-Quetta inside Pakistan; a map for Afghan or Iranian readers might choose a different frame. Every one of these choices
-can be defended, and every one should be visible.
+\section{Limitations of this map}
+\begin{itemize}
+\item The tehsil boundaries are official (HDX 2022); the city boundary is from OpenStreetMap. They differ because one
+represents an administrative unit and the other a built-up area (Chapter~\ref{ch:boundaries}).
+\item The road layer shows only roads tagged \field{trunk}, \field{primary} or \field{secondary}; the dense
+residential network is omitted by this choice.
+\item The inset places Quetta within Pakistan. A map for readers in Afghanistan or Iran would use a different
+regional frame.
+\end{itemize}
+Each choice is defensible; each should be stated on the map or in its caption.
 
 \checklist{
-\item My layout has a map, a title stating the finding, a legend in plain words, a scale bar, north arrow and sources.
-\item The layer list of the layout map is locked, so the page does not change when I work in the main window.
-\item I exported a PNG for documents and a PDF for print.
-\item I saved the layout as a template for the next map in the series.}
+\item The layout has a map, a title that states the finding, a legend in plain language, a scale bar, a north arrow
+and sources.
+\item The layout map's layers are locked.
+\item I exported a PNG and a PDF.
+\item I saved the layout as a template.}

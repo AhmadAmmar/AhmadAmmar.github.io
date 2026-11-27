@@ -180,7 +180,7 @@ def fill_raster_calc():
     if d:
         ed = next((w for w in d.findChildren((QTextEdit, QPlainTextEdit)) if w.isVisible()), None)
         if ed:
-            ed.setPlainText('"Population (people per pixel)@1" / 0.0081')
+            ed.setPlainText('"Population (people per pixel)@1" / 0.00742')
 
 
 def processing_history():

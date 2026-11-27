@@ -1,0 +1,33 @@
+\appendix
+\chapter{A light interface on Windows in dark mode}\label{app:startup}
+QGIS runs the file \field{startup.py} from the \field{python} folder of the active user profile each time it starts.
+The following file sets the Qt colour scheme to light and the \emph{Fusion} style two seconds after start-up, after
+QGIS has applied its own style. Delete the file to restore the default behaviour.
+\begin{lstlisting}[language=Python]
+from qgis.PyQt.QtCore import QTimer, Qt
+from qgis.PyQt.QtGui import QGuiApplication
+from qgis.PyQt.QtWidgets import QApplication
+
+
+def _light():
+    QGuiApplication.styleHints().setColorScheme(Qt.ColorScheme.Light)
+    QApplication.setStyle("Fusion")
+    QApplication.setPalette(QApplication.style().standardPalette())
+
+
+QTimer.singleShot(2000, _light)
+\end{lstlisting}
+The profile folder opens with \menu{Settings > User Profiles > Open Active Profile Folder}. If the \field{python}
+folder does not exist, create it.
+
+\chapter{Sources of data used in this book}
+\begin{center}\small\begin{tabular}{p{0.3\linewidth}p{0.42\linewidth}p{0.18\linewidth}}\toprule
+Dataset & Source & Licence\\\midrule
+Administrative boundaries, Pakistan (9 Sep 2022) & HDX, \url{https://data.humdata.org} & CC BY-IGO 3.0 \\
+geoBoundaries ADM2 (2019) & \url{https://www.geoboundaries.org} & CC BY 4.0 \\
+OpenStreetMap features & Overpass API via QuickOSM & ODbL 1.0 \\
+Sentinel-2 L2A, 27 Sep 2025, 19 Feb 2026 & Copernicus Data Space Ecosystem & Copernicus free and open \\
+Sentinel-1 RTC, 31 Aug 2025 & Microsoft Planetary Computer & Copernicus free and open \\
+Copernicus DEM GLO-30 & ESA / AWS Open Data & Copernicus DEM licence \\
+ESA WorldCover 2021 v200 & ESA & CC BY 4.0 \\\bottomrule
+\end{tabular}\end{center}

@@ -1,70 +1,77 @@
-\section{Urdu in Nastaliq on the map}
-\goal{Label Quetta's tehsils in Urdu in proper Nastaliq, check that letters join and read right to left, and keep the
-Urdu correct when the layout is exported.}
+\section{Urdu labels in Nastaliq}\label{sec:urdu}
+\goal{Label the tehsils in Urdu in the Nastaliq style, verify the shaping and direction of the text, prevent labels
+from being suppressed, and check the Urdu in exported images and PDF files.}
 
-Urdu is written in \emph{Nastaliq}, a hanging style in which each word slopes down from right to left. Many fonts that
-``support Urdu'' are \emph{Naskh}, the upright style used for Arabic: readable, but not what Urdu readers expect on a
-map of their own city.
+\subsection{Concepts}
+\begin{description}
+\item[Nastaliq] The calligraphic style in which Urdu is normally written and printed; each word descends diagonally
+from right to left.
+\item[Naskh] The upright style used for Arabic. Most fonts described as supporting Urdu are Naskh fonts; they are
+legible but are not the style Urdu readers expect.
+\item[Shaping] The selection of the correct joined form of each letter according to its neighbours. QGIS performs
+shaping automatically when the font contains the Urdu characters.
+\item[Label collision] QGIS does not draw a label whose box overlaps another label unless overlaps are allowed.
+\end{description}
+
+\paragraph{Fonts.}
 \begin{itemize}
-\item \textbf{Jameel Noori Nastaleeq}: the Nastaliq font most Urdu readers know. Free to use but not openly licensed,
-so install it on your own computer and do not share the file. Install: right-click the \field{.ttf} file,
-\menu{Install for all users}, then restart QGIS.
-\item \textbf{Noto Nastaliq Urdu} (Nastaliq) and \textbf{Noto Naskh Arabic} (Naskh): Google's open-licence fonts,
-free to share with a project, from \url{https://fonts.google.com/noto}.
+\item \textbf{Jameel Noori Nastaleeq}: the most widely used Nastaliq font. It is free to use but not openly licensed;
+install it on your own computer and do not redistribute it. To install, right-click the \field{.ttf} file, choose
+\menu{Install for all users}, and restart QGIS.
+\item \textbf{Noto Nastaliq Urdu} and \textbf{Noto Naskh Arabic}: open-licence fonts from
+\url{https://fonts.google.com/noto}, which may be distributed with a project.
 \end{itemize}
-To see which are installed, open any label's \menu{Text} page and type \emph{Nastal} in the \menu{Font} box.
+To list the installed fonts, open the \menu{Text} page of any label configuration and type \field{Nastal} in the
+\menu{Font} field.
 
-\subsection{Steps}
+\subsection{Procedure}
 \begin{enumerate}
-\item Give the layer a text field with the Urdu names, \field{name\_ur}, typed in Urdu (Section~\ref{sec:fieldcalc}
-shows the Field Calculator expression).
-\item Two scripts need two fonts, so use two label layers: right-click the tehsil layer, \menu{Duplicate Layer}, rename
-the copy \emph{Tehsil names in Urdu}, and in its \menu{Symbology} set fill and outline to \emph{No Brush} and \emph{No
-Pen}, so only its labels show.
-\item On the original layer, label \field{adm3\_name} in a plain Latin font, placed 4 mm above the centre
-(\menu{Labels > Placement > Offset from centroid}, \menu{Offset Y} $-4$ mm).
-\item On the copy, label \field{name\_ur}. On the \menu{Text} page choose the Urdu font at 16--18 pt (Nastaliq reads
-small) and give it a white \menu{Buffer}; on \menu{Placement} set \menu{Offset Y} to $+5$ mm
-(Fig.~\ref{fig:ch04b_textpage}).
-\item On \menu{Placement}, also set \menu{Overlapping labels} to \emph{Allow overlaps if required}, on both layers.
+\item Create the field \field{name\_ur} containing the Urdu names (Section~\ref{sec:fieldcalc}).
+\item Two scripts require two fonts, and a layer has one label configuration. Right-click the tehsil layer, choose
+\menu{Duplicate Layer}, and rename the copy \emph{Tehsil names in Urdu (Nastaliq)}. In its \menu{Symbology}, set the
+fill to \emph{No Brush} and the outline to \emph{No Pen}, so that only its labels are drawn.
+\item On the original layer, label \field{adm3\_name} in a Latin sans-serif font and place it 4~mm above the centre:
+\menu{Labels > Placement > Offset from centroid}, \menu{Offset Y} $= -4$~mm.
+\item On the copy, label \field{name\_ur}. On the \menu{Text} page choose the Urdu font at 16--18~pt (Nastaliq glyphs
+are small for their nominal size); on the \menu{Buffer} page add a white buffer; on \menu{Placement} set \menu{Offset
+Y} to $+5$~mm (Fig.~\ref{fig:ch04b_textpage}).
+\item On the \menu{Placement} page of both layers set \menu{Overlapping labels} to \emph{Allow overlaps if
+required}.
 \end{enumerate}
-\shot{ch04b_textpage}{The label settings of the Urdu layer: the \field{name\_ur} field and a Nastaliq font.\label{fig:ch04b_textpage}}{0.8\linewidth}
+\shot{ch04b_textpage}{\menu{Layer Properties > Labels} of the Urdu layer: (1) the field \field{name\_ur}; (2) the font,
+Jameel Noori Nastaleeq.\label{fig:ch04b_textpage}}{\linewidth}
 
-\paragraph{Why the last step matters.} When we first tried it, every Urdu label disappeared. Nothing was wrong with
-the font: Nastaliq letters hang far below the line, so Jameel's text box is half as tall again as Arial's at the same
-size (41 against 27 pixels at 18 pt). QGIS saw the tall Urdu box touch the English one and silently dropped one of
-them. Allowing overlaps, plus a larger offset, keeps both. When a label vanishes, suspect collision before the font.
+\paragraph{Explanation of step 5.} Without step 5, the Nastaliq labels were not drawn. The cause was collision, not the
+font. Nastaliq glyphs extend far below the baseline, so the text box of Jameel Noori Nastaleeq at 18~pt is 41 pixels
+high, against 27 pixels for Arial at the same size. The tall Urdu box overlapped the English label and QGIS suppressed
+one of the two. A Naskh font has a shorter box and, at the same offsets, does not collide
+(Fig.~\ref{fig:ch04b_naskh}). When a label is missing, check for collision before suspecting the font.
+\shot{ch04b_naskh}{Urdu names in Noto Naskh Arabic: correctly joined, in the upright Naskh style.\label{fig:ch04b_naskh}}{\linewidth}
+\shot{ch04b_nastaliq}{Urdu names in Jameel Noori Nastaleeq with overlaps allowed: \urdu{کوئٹہ صدر} (Quetta Saddar),
+\urdu{کوئٹہ شہر} (Quetta City), \urdu{پنجپائی} (Panjpai).\label{fig:ch04b_nastaliq}}{\linewidth}
 
-\checkbox{Zoom in on each Urdu label. The letters must join (\urdu{کوئٹہ}, not separate \urdu{ک و ئ ٹ ہ}) and the word must
-read right to left. Separate letters mean the font lacks Urdu; reversed words mean the text was typed or pasted in the
-wrong order.}
+\checkbox{Zoom in on each Urdu label. The letters are joined (\urdu{کوئٹہ}, not \urdu{ک و ئ ٹ ہ}) and the word reads
+from right to left. Separate letters indicate a font without Urdu characters; reversed order indicates text entered
+in the wrong order.}
 
-\shot{ch04b_naskh}{First attempt, in Noto Naskh Arabic: joined and correct, but upright Naskh, and the English labels
-it collided with have gone.\label{fig:ch04b_naskh}}{0.85\linewidth}
-\shot{ch04b_nastaliq}{Jameel Noori Nastaleeq with overlaps allowed: English above, Nastaliq below: \urdu{کوئٹہ صدر}
-(Quetta Saddar), \urdu{کوئٹہ شہر} (Quetta City), \urdu{پنجپائی} (Panjpai).\label{fig:ch04b_nastaliq}}{0.85\linewidth}
+\subsection{Urdu in exported layouts}
+The print layout is drawn by different code from the map canvas, so the export must be checked separately. The test
+layout contains the map, an English title, and the Urdu title \urdu{ضلع کوئٹہ: تین تحصیلیں} (``Quetta district: three
+tehsils'') in the Urdu font, aligned right (Fig.~\ref{fig:ch04b_layout}). Both \menu{Layout > Export as Image} and
+\menu{Export as PDF} reproduced the Nastaliq labels and title correctly.
+\shot{ch04b_layout_export}{The test layout in the Layout Designer, with Nastaliq tehsil names and an Urdu title.\label{fig:ch04b_layout}}{\linewidth}
 
-\subsection{Does it survive the print layout?}
-Screen and export are drawn by different code, so test the export. In \menu{Project > New Print Layout}, add the map,
-an English title, and a second label with the Urdu title \urdu{ضلع کوئٹہ: تین تحصیلیں} (``Quetta district: three
-tehsils''), set to the Urdu font and aligned right, since Urdu starts on the right. Export with
-\menu{Layout > Export as Image} and \menu{Export as PDF} (Fig.~\ref{fig:ch04b_layout}).
-\shot{ch04b_layout_export}{The exported layout: Nastaliq in the labels and the title, correctly joined and right to
-left.\label{fig:ch04b_layout}}{0.95\linewidth}
-
-\paragraph{What we found in the PDF.} QGIS offers two ways to write text into a PDF
-(\menu{Export as PDF > Text export}). We tested both:
+\paragraph{Text in the PDF.} \menu{Export as PDF > Text export} offers two methods. Both were tested:
 \begin{center}\begin{tabular}{lccc}\toprule
-Text export & Looks right & Font inside the file & Urdu can be searched or copied\\\midrule
+Text export & Correct appearance & Font embedded & Urdu searchable or copyable\\\midrule
 Always export texts as paths (default) & yes & no & no \\
 Always export texts as text objects & yes & yes & no \\\bottomrule
 \end{tabular}\end{center}
-The map looks right either way. Choose \emph{text objects}: the file is smaller and the English text can be searched
-and read aloud. But even then the Urdu came out blank when copied, because Nastaliq letters are drawn as joined shapes
-that the PDF does not map back to letters. So a reader using a screen reader, or someone searching for
-\urdu{کوئٹہ}, will not find it in the map. Put the Urdu names in the caption or a table next to the map as well.
+With \emph{text objects} the file is smaller and the English text can be searched and read by screen readers. The
+Urdu text, however, could not be copied or searched in either case: the shaped Nastaliq glyphs are not mapped back
+to characters in the PDF. Give the Urdu names also in the caption or in a table beside the map.
 
 \checklist{
-\item The Urdu labels use a Nastaliq font, join correctly and read right to left.
-\item No label disappeared (overlaps allowed where needed).
-\item I checked the exported PDF, not just the screen, and gave the Urdu names in text too.}
+\item The Urdu labels use a Nastaliq font, are joined and read from right to left.
+\item No label is suppressed.
+\item I checked the exported file, and the Urdu names also appear as text outside the map.}

@@ -1,35 +1,49 @@
-\chapter{Keeping a record: so you, and others, can trust and repeat your work}\label{ch:record}
-\goal{Find the exact settings of every tool you ran; write down what each layer is, where it came from and when; and
-turn a sequence of steps into a model you can run again on another place.}
-\section{Processing history: QGIS remembers}
-Every Processing tool you run is recorded with its exact parameters: \menu{Processing > History}
-(Fig.~\ref{fig:ch06_history}). Select an entry to see the command, and double-click it to open the tool again with
-the same settings. Copy entries into your notes or methods section: they are the precise, honest account of what you
-did, including the buffer distance, the expression and the input files.
+\chapter{Recording and repeating an analysis}\label{ch:record}
+\goal{Retrieve the exact parameters of every Processing tool that was run, document each layer with metadata, and
+combine a sequence of tools into a model that can be run on another area.}
 
-\shot{ch06_history}{\menu{Processing > History}: (1) each run with the exact Python command and parameters, ready to copy into your notes or run again.\label{fig:ch06_history}}{0.9\linewidth}
+\section{Concepts}
+\begin{description}
+\item[Processing history] The log of every tool run from the Processing framework, with its parameters, stored in the
+user profile.
+\item[Metadata] Descriptive information stored with a layer: title, abstract, date, source, licence and contact.
+\item[Model] A workflow built in the Model Designer that chains Processing tools; it is saved as a file and appears in
+the Processing Toolbox as a single tool.
+\end{description}
 
-Tools run from Python (as some steps of this book were) appear only if their author records them; another reason to keep
-your own notes as well.
+\section{Processing history}
+\menu{Processing > History} lists every tool run, newest first, grouped by date (Fig.~\ref{fig:ch06_history}).
+Selecting an entry shows the corresponding Python command with all parameters; double-clicking it reopens the tool
+with the same settings. Copy the entries of an analysis into the project notes or into the methods section of a
+report: they record the input files, distances and expressions exactly. Tools run from Python scripts are recorded only
+if the script records them; document such steps separately.
+\shot{ch06_history}{\menu{Processing > History}: runs grouped by date, each with its Python command and
+parameters.\label{fig:ch06_history}}{\linewidth}
 
-\section{Metadata: say what each layer is}
-\menu{Layer Properties > Metadata} stores a title, an abstract, the date, the source, the licence and contacts with the
-layer. Fill in at least: what it shows, who made it, when it was downloaded, the licence (OpenStreetMap: ODbL; HDX
-boundaries: CC BY-IGO; Sentinel: free with attribution), and what you changed. Save the layer as a GeoPackage and the
-metadata travels with it.
+\section{Layer metadata}
+\menu{Layer Properties > Metadata} stores a title, an abstract, dates, the source, the licence and contacts. Record at
+least: what the layer shows, who produced it, the download date, the licence (OpenStreetMap: ODbL 1.0; HDX boundaries:
+CC BY-IGO 3.0; Copernicus Sentinel data: free and open with attribution), and the processing applied. Metadata are saved
+inside a GeoPackage and therefore travel with the layer.
 
-\section{Models: an analysis you can run again}
-\menu{Processing > Model Designer} (Fig.~\ref{fig:ch06_model}) chains tools into one: drag \emph{inputs}
-\textbf{(1)} (a point layer, a polygon layer, a distance) and, from the \emph{Toolbox} tab, \emph{algorithms} (Buffer, Difference, Zonal
-statistics) onto the canvas \textbf{(2)} and connect them. Saved, the model appears in the Toolbox and runs on any city:
-the hospital-access question for Gwadar or Turbat becomes one click with new inputs. Models also document the method as
-a diagram, readable by people who do not use QGIS.
-
-\shot{ch06_model}{The Model Designer. (1) inputs (the \emph{Toolbox} tab beside it lists algorithms); (2) the canvas where steps are connected.\label{fig:ch06_model}}{\linewidth}
+\section{Models}
+\menu{Processing > Model Designer} (Fig.~\ref{fig:ch06_model}) builds a workflow:
+\begin{enumerate}
+\item On the \menu{Inputs} tab (\textbf{1}), drag the inputs the model needs onto the canvas, for example a point
+layer (hospitals), a polygon layer (tehsils) and a number (buffer distance).
+\item On the \menu{Toolbox} tab, drag the algorithms (Buffer, Difference, Zonal statistics) onto the canvas and set
+each parameter to an input or to the output of a previous algorithm.
+\item Name the model and its group in \menu{Model Properties}, and save it (\menu{Model > Save Model}). It appears in
+the Processing Toolbox under \emph{Models}.
+\end{enumerate}
+A saved model runs the analysis of Chapter~\ref{ch:questions} for another city, such as Gwadar or Turbat, with new
+inputs. The model diagram also documents the method for readers who do not use QGIS.
+\shot{ch06_model}{The Model Designer: (1) the \menu{Inputs} tab; the \menu{Toolbox} tab beside it lists algorithms;
+the canvas on the right holds the workflow.\label{fig:ch06_model}}{\linewidth}
 
 \checklist{
-\item I can open \menu{Processing > History} and copy the exact command of a step into my notes.
-\item Every layer I share has a title, source, date and licence in its metadata.
-\item I know how a model turns my steps into one reusable tool.}
+\item I can copy the command of any step from \menu{Processing > History}.
+\item Every layer I distribute has a title, source, date and licence in its metadata.
+\item I can build and save a model of two or more steps.}
 
 \input{ch06b_save}
