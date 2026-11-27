@@ -1,0 +1,58 @@
+\section{Getting the images: four routes, and the one this book used}
+\goal{Know every way to get a satellite image of your area onto the QGIS canvas, and be able to repeat exactly how the
+images in this chapter were obtained.}
+
+\subsection{Route 1: inside QGIS, the STAC catalogue browser}
+\begin{enumerate}
+\item In the \menu{Browser} panel, right-click \menu{STAC} and choose \menu{New STAC Connection}.
+\item Name it \emph{Earth Search (AWS)} and enter the address \field{https://earth-search.aws.element84.com/v1}; press
+\menu{OK}. No account is needed. Add \emph{Microsoft Planetary Computer}
+(\field{https://planetarycomputer.microsoft.com/api/stac/v1}) the same way.
+\item Expand the connection: its \emph{collections} appear (Fig.~\ref{fig:ch05a_browser_stac}): Copernicus DEM,
+Landsat, Sentinel-1, Sentinel-2.
+\item Expand a collection and then an \emph{item} (one scene); its \emph{assets} are the files: one per band
+(\field{red}, \field{nir}, \field{swir16}, ...), a true-colour \field{visual} image and a thumbnail.
+\item Drag an asset onto the map, or right-click it and choose \menu{Add Layer to Project}. QGIS streams it from the
+cloud (a \emph{cloud-optimised GeoTIFF}), reading only the part on screen; nothing is downloaded until you save it with
+right-click \menu{Export > Save As}.
+\end{enumerate}
+This route is ideal for looking. For finding the best scene for a place and date it is slow, because collections hold
+millions of scenes worldwide.
+
+\shot{ch05a_browser_stac}{STAC catalogues in the \menu{Browser} (1): the STAC node, the Earth Search connection and its collections, including Copernicus DEM, Landsat, Sentinel-1 and Sentinel-2 Level-2A.\label{fig:ch05a_browser_stac}}{\linewidth}
+
+\subsection{Route 2: a web portal, then Layer > Add Raster Layer}
+Search by drawing your area, a date range and a cloud limit, download, then add the file in QGIS with
+\menu{Layer > Add Layer > Add Raster Layer} (\menu{Ctrl + Shift + R}) or by dragging it onto the map.
+\begin{itemize}
+\item \textbf{Copernicus Browser} (\url{https://browser.dataspace.copernicus.eu}): Sentinel-1, 2, 3 and 5P; free
+account. Good previews of every date.
+\item \textbf{USGS EarthExplorer} (\url{https://earthexplorer.usgs.gov}): Landsat back to 1972, SRTM and ASTER
+elevation; free account.
+\item \textbf{NASA Earthdata Search} (\url{https://search.earthdata.nasa.gov}): MODIS, VIIRS, GEDI, SMAP, NISAR;
+free Earthdata login.
+\end{itemize}
+Downloads come as large archives (a Sentinel-2 scene is about 1 GB for all bands); unzip and add the band files you need.
+
+\subsection{Route 3: plugins}
+The \emph{Semi-Automatic Classification Plugin} searches and downloads Sentinel and Landsat inside QGIS and adds
+classification tools; \emph{QuickMapServices} adds satellite \emph{basemaps} (pictures only, not measurable bands).
+Install them from \menu{Plugins > Manage and Install Plugins} (Chapter 1).
+
+\subsection{Route 4: a short Python script (what this book did)}
+The images in this chapter were found and clipped with a script, \field{prep\_satellite.py}, run once in a Python
+environment with the libraries \emph{pystac-client} and \emph{rasterio} (a terminal command, not inside QGIS):
+\begin{center}\field{python prep\_satellite.py}\end{center}
+It asks the same STAC catalogues as Route 1, but with filters: the Quetta valley rectangle, a season and less than 10\%
+cloud; it picks the clearest day, mosaics the two Sentinel-2 tiles that cover the valley, and saves small GeoTIFFs in
+UTM 42N into \field{work/sat}. The core of the search:
+\lstinputlisting[language=Python,firstline=47,lastline=53]{../prep_satellite.py}
+The script records exactly which scenes it used in \field{work/sat/sources.json} (scene identifiers, dates, cloud
+cover): Sentinel-2 tiles 42RTU and 42RUU of 27 September 2025 and 19 February 2026, and the Sentinel-1 scene of
+31 August 2025. Scripts are repeatable: change the rectangle and dates and the same steps fetch Gwadar or Turbat.
+
+\subsection{Seeing the result in QGIS}
+Whatever the route, the image becomes a layer (Fig.~\ref{fig:ch05a_window_s2}). Keep one group per source, name each
+layer with sensor and date, and leave unused layers unticked: QGIS only draws ticked layers, so the map stays fast.
+
+\shot{ch05a_window_s2}{The satellite layers in the QGIS window. (1) the \emph{Satellite} group in the Layers panel, one layer per image, named with sensor and date; only the summer Sentinel-2 scene is ticked; (2) the canvas shows it in true colour; (3) the project stays in UTM 42N, the CRS the images were saved in.\label{fig:ch05a_window_s2}}{\linewidth}

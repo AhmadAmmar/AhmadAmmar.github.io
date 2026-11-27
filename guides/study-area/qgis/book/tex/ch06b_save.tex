@@ -1,0 +1,71 @@
+\section{Saving, packaging and reopening your work}
+\goal{Save a project that still opens next month, on another computer, or in a colleague's hands; and keep the data
+you download where you can find it again.}
+
+\subsection{What a project file is, and is not}
+A QGIS project (\field{.qgz}) stores the \emph{recipe}: which layers, in what order, with what styles, labels and
+layouts, and \emph{where} each file is. It does not contain the data. Our project is 72~KB; the data it points to is
+over 700~MB. Move the data and the project opens with empty, broken layers.
+
+\begin{enumerate}
+\item \textbf{Save early, save often:} \menu{Project > Save} (\menu{Ctrl + S}). An asterisk before the window title
+(\emph{*quetta\_inquiry}) means unsaved changes.
+\item \textbf{Save a copy before big changes:} \menu{Project > Save As}, with a date in the name,
+\field{quetta\_inquiry\_2026-11-26.qgz}.
+\item \textbf{Use relative paths:} \menu{Project > Properties > General > Save paths: Relative}
+(Fig.~\ref{fig:ch06b_relative}). The project then records \field{../work/sat/s2\_summer.tif} rather than
+\field{C:/Users/...}, so the whole folder can be moved, zipped or copied to another computer.
+\item \textbf{Reopen:} \menu{Project > Open Recent}, double-click the \field{.qgz}, or find it under
+\menu{Project Home} in the Browser.
+\end{enumerate}
+\shot{ch06b_relative}{Relative paths keep the project working when its folder moves.\label{fig:ch06b_relative}}{0.75\linewidth}
+
+\subsection{When layers are missing}
+If files were moved or renamed, QGIS opens the \menu{Handle Unavailable Layers} dialog, listing each broken layer.
+Click \menu{Auto-Find} (searches near the old location) or browse to the new file; styles and labels are kept. Layers
+that remain broken show a warning triangle in the Layers panel: right-click, \menu{Repair Data Source}.
+
+\subsection{One file to share: Package Layers}
+To send the work to someone, or archive it, gather the vector layers into a single GeoPackage
+(\menu{Processing Toolbox > Database > Package layers}; Fig.~\ref{fig:ch06b_package}). Tick \emph{Save layer styles},
+so each layer opens already styled. Packaging this project's 19 vector layers gave one 21.9~MB file holding 19 layers
+and 19 styles.
+\shot{ch06b_package}{\menu{Processing Toolbox > Database > Package layers}: (1) the layers, (2) the one output file, (3) overwrite on re-run, (4) store each layer's style.\label{fig:ch06b_package}}{0.75\linewidth}
+To use the package: in the \menu{Browser} expand the \field{.gpkg} and drag layers onto the map
+(Fig.~\ref{fig:ch06b_browser_gpkg}); they arrive styled. A GeoPackage can also hold the project itself
+(\menu{Project > Save To > GeoPackage}), so data and recipe travel as one file.
+\shot{ch06b_browser_gpkg}{The package in the \menu{Browser}: (1) \menu{Project Home}, (2) the GeoPackage and its layers.\label{fig:ch06b_browser_gpkg}}{0.5\linewidth}
+\paragraph{What packaging does not cover.} Rasters (satellite images, elevation) are not included: copy their
+\field{.tif} files alongside. Web layers (OpenStreetMap tiles, STAC streams) stay links and need internet.
+Temporary layers (\emph{memory} or \emph{scratch} layers, with a chip icon) vanish when QGIS closes unless saved:
+right-click, \menu{Make Permanent}.
+
+\subsection{Organising what you download}
+Our own project grew messily: its layers come from five places (a shared \field{notebooks/data} folder, two zip files,
+\field{work}, \field{work/sat}, \field{work/osm}). It works, but only on this computer. A layout that scales:
+\begin{center}\begin{minipage}{0.85\linewidth}\ttfamily\small
+my-study/\
+\quad project/\hfill the .qgz and the packaged .gpkg\
+\quad data/raw/\hfill downloads exactly as received, never edited\
+\quad\quad hdx\_cod\_ab\_2022/\quad osm\_quickosm\_2026-11/\quad sentinel2\_2025-09-27/\
+\quad data/work/\hfill clipped, reprojected, cleaned copies\
+\quad outputs/\hfill exported maps, tables, figures\
+\quad scripts/\hfill any Python or model used\
+\quad SOURCES.md\hfill what, from where, when, licence
+\end{minipage}\end{center}
+\begin{itemize}
+\item \textbf{Raw stays raw.} Clip and reproject into \field{data/work}, never over the download, so you can always
+check what the source said.
+\item \textbf{Names carry source and date}: \field{quetta\_tehsils\_hdx2022.gpkg}, not \field{final2.shp}.
+\item \textbf{GeoPackage over shapefile}: one file instead of four to seven, names longer than 10 characters, Urdu text
+stored correctly.
+\item \textbf{Write \field{SOURCES.md} as you download}: the address, date, licence and the query you used (for
+QuickOSM, the key and value; for satellites, the scene identifiers). Chapter~\ref{ch:record} shows how to record the
+processing steps themselves.
+\item \textbf{Back up} the folder (an external disk, a cloud drive, or git for scripts and the \field{.qgz}).
+\end{itemize}
+
+\checklist{
+\item My project uses relative paths and opens after the folder is moved.
+\item I can send one GeoPackage (plus rasters) that opens styled on another computer.
+\item Every downloaded file sits in \field{data/raw} with its source written down.}

@@ -1,0 +1,14 @@
+[
+ {
+  "name": "ch05a_browser_stac",
+  "caption": "STAC catalogues in the \\menu{Browser} (1): the STAC node, the Earth Search connection and its collections, including Copernicus DEM, Landsat, Sentinel-1 and Sentinel-2 Level-2A.\\label{fig:ch05a_browser_stac}",
+  "marks": 1,
+  "missing": []
+ },
+ {
+  "name": "ch05a_window_s2",
+  "caption": "The satellite layers in the QGIS window. (1) the \\emph{Satellite} group in the Layers panel, one layer per image, named with sensor and date; only the summer Sentinel-2 scene is ticked; (2) the canvas shows it in true colour; (3) the project stays in UTM 42N, the CRS the images were saved in.\\label{fig:ch05a_window_s2}",
+  "marks": 3,
+  "missing": []
+ }
+]

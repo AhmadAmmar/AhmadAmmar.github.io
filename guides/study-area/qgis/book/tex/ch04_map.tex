@@ -2,7 +2,7 @@
 \goal{Make a complete, readable map of Quetta district: its three tehsils with names in English and Urdu, the city
 boundary, main roads and an inset showing where Quetta is in Pakistan; then lay it out with every element a reader
 needs and export it.}
-\section{Names in two scripts: the Field calculator}
+\section{Names in two scripts: the Field calculator}\label{sec:fieldcalc}
 The HDX tehsils have English names only. Add an Urdu name with the \menu{Field calculator} (Fig.~\ref{fig:ch04_fc}):
 a new text field \field{name\_ur} and the expression
 \begin{center}\field{CASE WHEN "adm3\_name" = 'Panjpai' THEN '\urdu{پنجپائی}' WHEN "adm3\_name" = 'Quetta City' THEN '\urdu{کوئٹہ شہر}' WHEN "adm3\_name" = 'Quetta Saddar' THEN '\urdu{کوئٹہ صدر}' END}\end{center}
@@ -12,6 +12,8 @@ For more than a few names, keep them in a spreadsheet and join it by P-code (\me
 Check spellings with people from the place: official, local and colonial names differ, and the choice is political.
 
 \shot{ch04_fc}{Field calculator adding Urdu names. (1) new field name; (2) type text (string); (3) the CASE expression.\label{fig:ch04_fc}}{0.85\linewidth}
+
+\input{ch04b_urdu}
 
 \section{The print layout: from map to page}
 The map window is for working; a \textbf{print layout} is the page others will read. \menu{Project > New Print Layout}
