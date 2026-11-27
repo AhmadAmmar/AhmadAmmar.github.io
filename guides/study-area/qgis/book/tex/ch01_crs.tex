@@ -1,89 +1,71 @@
-\chapter{Coordinates and coordinate reference systems}
+\chapter{A basemap, coordinates and coordinate reference systems}
 \label{ch:crs}
-\goal{Read and verify the coordinates of a place, identify the coordinate reference system (CRS) of a layer, and
-choose and set a projected CRS suitable for measuring distances and areas in Quetta.}
+\goal{Add a basemap to an empty project, find Quetta on it, set a projected coordinate reference system (CRS) suitable
+for measuring, and read coordinates in it.}
 
 \section{Concepts}
 \begin{description}
-\item[Geographic coordinates] Angles: \emph{latitude}, in degrees north or south of the equator, and
-\emph{longitude}, in degrees east or west of the Greenwich meridian. The centre of the Quetta City tehsil boundary
-from OpenStreetMap is at approximately 30.14°~N, 66.98°~E.
-\item[Projected coordinates] Distances in metres east (\emph{easting}) and north (\emph{northing}) of an origin
-defined for a region. The same point is at 305,595~m east and 3,336,126~m north in the system used in this book.
-\item[Ellipsoid] The mathematical approximation of the Earth's shape on which coordinates are defined. WGS~84,
-used by GPS, is the most common.
-\item[Coordinate reference system (CRS)] The full definition that relates coordinates to positions on the Earth: the
-ellipsoid, the origin, the axes and the units, and for projected systems the projection.
-\item[EPSG code] An identifier in the EPSG registry of CRS definitions. EPSG:4326 is geographic WGS~84; EPSG:32642
-is WGS~84 / UTM zone 42N.
+\item[Basemap] A background map, usually streamed from the internet as image tiles, used for orientation. It is not
+data for analysis.
+\item[XYZ tiles] A web map divided into square images at each zoom level; QGIS requests the tiles for the visible area.
+\item[Geographic coordinates] Latitude and longitude in degrees on an ellipsoid such as WGS~84.
+\item[Projected coordinates] Easting and northing in metres from an origin defined for a region.
+\item[Coordinate reference system (CRS)] The definition that relates coordinates to positions on the Earth: ellipsoid,
+origin, axes, units and, for projected systems, the projection. Identified by an EPSG code: EPSG:4326 is geographic
+WGS~84; EPSG:32642 is WGS~84 / UTM zone 42N.
 \end{description}
 
-\section{Reading and verifying the coordinates of a place}
-Three independent methods give the coordinates of Quetta; compare them to detect errors.
+\section{Adding the OpenStreetMap basemap}
+A new QGIS project contains no layers (Chapter~\ref{ch:window}, Fig.~\ref{fig:ch00_tour}).
 \begin{enumerate}
-\item Move the mouse over the city on the basemap and read the \menu{Coordinate} field in the status bar
-(Fig.~\ref{fig:ch01_status}, \textbf{1}). The values are in the units of the project CRS (\textbf{2}).
-\item Type \field{> Quetta} into the locator bar at the bottom left (\menu{Ctrl + K}). The prefix \field{>} sends the
-text to the Nominatim gazetteer, which is built from OpenStreetMap, and QGIS zooms to the result.
-\item Compute the centre of the boundary polygon with \menu{Vector > Geometry Tools > Centroids} and read the result
-with the \emph{Identify Features} tool.
+\item In the \menu{Browser} panel expand \menu{XYZ Tiles} (Fig.~\ref{fig:ch01_xyz}). QGIS includes a connection named
+\emph{OpenStreetMap}.
+\item Double-click \menu{OpenStreetMap}, or drag it onto the map. The layer appears in the \menu{Layers} panel and the
+map shows the world (Fig.~\ref{fig:ch01_world}).
 \end{enumerate}
-The three methods agree to within 1--2~km. They differ because each refers to a different object: a gazetteer
-point, the centre of a city polygon, or the centre of a tehsil or district. State which object is meant before
-measuring anything.
-\shot{ch01_status}{The status bar: (1) the coordinate under the mouse, in metres because the project uses UTM;
-(2) the project CRS, EPSG:32642.\label{fig:ch01_status}}{\linewidth}
+\shot{ch01_xyz}{The Browser panel: (1) \menu{XYZ Tiles}; (2) the built-in \emph{OpenStreetMap} connection.\label{fig:ch01_xyz}}{\linewidth}
+\shot{ch01_osm_world}{The OpenStreetMap basemap added: (1) the Layers panel with one layer; (2) the map.\label{fig:ch01_world}}{\linewidth}
+The status bar now shows EPSG:3857, the \emph{Web Mercator} system of web maps: the first layer added sets the project
+CRS. Web Mercator distorts areas strongly away from the equator and is not used for measuring.
 
-\section{Identifying the CRS of a layer}
-Every layer stores its CRS. Open \menu{Layer Properties > Information} for the HDX tehsil layer
-(Fig.~\ref{fig:ch01_info}); the section \emph{Coordinate Reference System (CRS)} reads EPSG:4326 -- WGS~84, a
-geographic CRS with units of degrees. Most downloaded vector data, and all web maps, use EPSG:4326.
-\shot{ch01_info}{\menu{Layer Properties > Information}: (1) the Information page. The CRS section, further down,
-gives EPSG:4326, geographic, in degrees.\label{fig:ch01_info}}{\linewidth}
+\section{Finding Quetta}
+Type \field{> Quetta} in the locator bar at the bottom left (\menu{Ctrl + K}). The prefix \field{>} sends the text to the
+Nominatim gazetteer, built from OpenStreetMap; choose the result \emph{Quetta, Balochistan, Pakistan} and QGIS zooms to
+it. Alternatively, zoom with the mouse wheel.
 
-\section{Choosing a projected CRS}
-A degree is not a unit of length. At the latitude of Quetta one degree of longitude measures 96.3~km and one degree of
-latitude 110.9~km. A buffer of 0.02° is therefore an ellipse, and an area in square degrees (0.040 for the tehsil)
-has no physical meaning. Distances and areas require a projected CRS in metres.
-
-For an area a few hundred kilometres across, the usual choice is the Universal Transverse Mercator (UTM) system, which
-divides the Earth into 60 zones, each 6° of longitude wide. The zone number is
-\[ \left\lfloor \frac{\text{longitude} + 180}{6} \right\rfloor + 1 = \left\lfloor \frac{246.98}{6} \right\rfloor + 1 = 42. \]
-Quetta lies north of the equator, so its CRS is \textbf{WGS~84 / UTM zone 42N, EPSG:32642}. Most of Balochistan lies in
-zone~42; the far west (Taftan, the western Makran coast) lies in zone~41.
-
-\paragraph{Setting the project CRS.}
+\section{Setting a projected CRS}
+A degree is not a unit of length: at the latitude of Quetta one degree of longitude measures 96.3~km and one degree of
+latitude 110.9~km. Distances and areas require a projected CRS in metres. For an area a few hundred kilometres across
+the usual choice is the Universal Transverse Mercator (UTM) system, whose 60 zones are each 6° of longitude wide. The
+zone number is
+\[ \left\lfloor \frac{\text{longitude} + 180}{6} \right\rfloor + 1 = \left\lfloor \frac{246.98}{6} \right\rfloor + 1 = 42, \]
+and Quetta lies north of the equator, so its CRS is \textbf{WGS~84 / UTM zone 42N, EPSG:32642}. Most of Balochistan lies
+in zone~42; the far west (Taftan, the western Makran coast) lies in zone~41.
 \begin{enumerate}
 \item Open \menu{Project > Properties > CRS} (Fig.~\ref{fig:ch01_projcrs}).
 \item Type \field{32642} into \menu{Filter} (\textbf{1}).
-\item Select \emph{WGS 84 / UTM zone 42N} (\textbf{2}). The small world map shows the zone as a 6° strip.
-\item Press \menu{OK}.
+\item Select \emph{WGS 84 / UTM zone 42N} (\textbf{2}) and press \menu{OK}.
 \end{enumerate}
-QGIS now draws every layer in UTM zone 42N, transforming each from its own CRS during display (\emph{on-the-fly
-reprojection}). The files are not changed. For calculations in metres, save a projected copy of a layer with
-\menu{Vector > Data Management Tools > Reproject Layer}.
-\shot{ch01_projcrs}{\menu{Project > Properties > CRS}: (1) the filter, with the code 32642; (2) WGS 84 / UTM zone 42N
-selected.\label{fig:ch01_projcrs}}{\linewidth}
+\shot{ch01_projcrs}{\menu{Project > Properties > CRS}: (1) the filter with the code 32642; (2) WGS 84 / UTM zone 42N.\label{fig:ch01_projcrs}}{\linewidth}
+QGIS now draws every layer in UTM zone 42N, transforming layers stored in other systems during display (\emph{on-the-fly
+reprojection}); files are not changed. The status bar shows the coordinate under the mouse in metres and the project
+CRS (Fig.~\ref{fig:ch01_status}).
+\shot{ch01_status}{Quetta on the basemap in UTM zone 42N: (1) the coordinate under the mouse, in metres; (2) the project
+CRS, EPSG:32642.\label{fig:ch01_status}}{\linewidth}
 
-\checkbox{The status bar shows EPSG:32642, and the coordinate under the mouse over Quetta is about 305,000~m east and
-3,336,000~m north.}
+\checkbox{Over the centre of Quetta the coordinate reads about 305,000~m east and 3,336,000~m north, and the status bar
+shows EPSG:32642.}
 
-\section{Explanation: when projection matters}
-The area of the Quetta City tehsil boundary is 431.7~km\textsuperscript{2} computed in UTM zone 42N and
-431.7~km\textsuperscript{2} computed on the ellipsoid. At this size and this close to the zone's central meridian,
-the distortion of UTM is negligible. For the whole of Balochistan (about 350,000~km\textsuperscript{2}, spanning two
-UTM zones) use an equal-area projection, or let QGIS measure on the ellipsoid
-(\menu{Project > Properties > General > Measurements}).
-
+\section{When projection matters}
 \begin{center}\begin{tabular}{p{0.42\linewidth}p{0.48\linewidth}}\toprule
 Task & CRS requirement\\\midrule
 Display only & None: QGIS reprojects during display \\
 Distances, areas, buffers & A projected CRS in metres (here EPSG:32642) \\
-Overlay or join of two layers & The same CRS for both; reproject explicitly rather than rely on automatic conversion \\
+Overlay or join of two layers & The same CRS for both; reproject explicitly \\
 Web maps and data exchange & EPSG:4326 \\\bottomrule
 \end{tabular}\end{center}
+Chapter~\ref{ch:data} shows how to read the CRS of a downloaded layer.
 
 \checklist{
-\item I can verify a coordinate by two independent methods.
-\item I can read the CRS of a layer and explain the difference between EPSG:4326 and EPSG:32642.
-\item The project CRS is EPSG:32642.}
+\item The project contains the OpenStreetMap basemap.
+\item The project CRS is EPSG:32642, and I can explain why UTM zone 42N suits Quetta.}

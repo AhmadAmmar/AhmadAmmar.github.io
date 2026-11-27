@@ -1,76 +1,90 @@
 \chapter{Comparing boundary versions}
 \label{ch:boundaries}
-\goal{Display several versions of one administrative unit, measure their areas and the areas where they disagree,
-check a layer's completeness, and choose and cite a boundary.}
+\goal{Download two further versions of Quetta district and the electoral boundaries, extract Quetta from each, measure
+how the versions differ, check completeness, and choose and cite a boundary.}
 
 \section{Concepts}
-Pakistan's administrative units change: districts are divided, tehsils created, and electoral constituencies
-redrawn after each census. Published datasets record the boundaries in force when they were compiled. The most
-recent official set on HDX is dated 9 September 2022 and does not contain districts notified after that date (Hub,
-Usta Muhammad). A \emph{division} groups several districts; Quetta Division comprises Quetta, Pishin, Killa Abdullah
-and Chaman districts.
+Administrative units change: districts are divided and constituencies redrawn after each census. A dataset records the
+boundaries known to its compiler at one date, and different compilers trace them differently. A \emph{division} groups
+districts; Quetta Division comprises Quetta, Pishin, Killa Abdullah and Chaman.
 
-\paragraph{Data.} Three versions of Quetta district: HDX 2022 (Chapter~\ref{ch:data}); geoBoundaries 2019
-(\url{https://www.geoboundaries.org}, level ADM2, no account needed); and an older administrative set of the 2010s
-that also contains provincial (PB) and national (NA) assembly constituencies and union councils.
+\section{Downloading two more versions}
+\paragraph{geoBoundaries.} geoBoundaries publishes boundaries of every country under open licences. Its documented web
+address \url{https://www.geoboundaries.org/api/current/gbOpen/PAK/ADM2/} returns a short description of Pakistan's
+districts (Fig.~\ref{fig:gbapi}): the year represented (2019), the source (Wikipedia), the licence (public domain), and
+\field{staticDownloadLink}, the address of the zip file. Open that address to download the zip, move it to
+\field{data/raw/geoboundaries\_pak\_adm2/} and extract it (right-click, \menu{Extract All}); the layer is
+\field{geoBoundaries-PAK-ADM2.geojson}.
+\shot{web_geoboundaries_api}{The geoBoundaries description of Pakistan's districts, with the download address (1).\label{fig:gbapi}}{\linewidth}
 
-\section{Procedure}
-\begin{enumerate}
-\item Load the three district layers and the division layer. For each district layer open \menu{Layer Properties >
-Symbology}, choose \menu{Simple Fill}, set \menu{Fill style} to \emph{No Brush}, and give each a distinct outline
-colour and pattern (solid blue, dashed orange, purple). Outlines, not fills, allow overlapping polygons to be compared.
-\item Measure areas. Open the attribute table, start the Field Calculator, create a decimal field \field{area\_km2}
-with the expression \field{\$area / 1e6}. With the project CRS set to EPSG:32642 and ellipsoidal measurement enabled
-(Chapter~\ref{ch:crs}), \field{\$area} is in square metres.
-\item Measure disagreement. \menu{Vector > Geoprocessing Tools > Intersection} of two versions gives the area they
-share; \menu{Difference} gives the area in the first and not in the second. Compute \field{area\_km2} on each result.
-\end{enumerate}
+\paragraph{ALHASAN union councils and constituencies.} HDX also hosts
+\url{https://data.humdata.org/dataset/pakistan-union-council-boundaries-along-with-other-admin-boundaries-dataset}
+(Fig.~\ref{fig:uc_page}), published by ALHASAN Systems in August 2017. Its methodology states that it was compiled from
+public sources, documents, the press, social media and volunteer reviews (Fig.~\ref{fig:uc_meta}); it is not an official
+dataset. The download is a 13.5~MB \field{.rar} archive (Fig.~\ref{fig:uc_download}). Windows cannot open \field{.rar}
+files: install 7-Zip (\url{https://www.7-zip.org}), then right-click the archive and choose \menu{7-Zip > Extract Here}.
+The folder \field{Adminbdy Shapefile} contains district, tehsil, union council, provincial constituency and national
+constituency layers.
+\shot{web_hdx_uc_page}{The ALHASAN dataset on HDX.\label{fig:uc_page}}{\linewidth}
+\shot{web_hdx_uc_meta}{Its metadata: last modified 28 August 2021; methodology: compilation from public sources.\label{fig:uc_meta}}{\linewidth}
+\shot{web_hdx_uc_download}{The download of the archive (1).\label{fig:uc_download}}{\linewidth}
 
-\section{Results}
-\begin{center}
-\begin{tabular}{lr}\toprule
+\section{Extracting Quetta from each version}
+\menu{Processing Toolbox > Vector selection > Extract by expression} keeps the features for which an expression is
+true. Run it once per layer, saving each result in \field{data/work}:
+\begin{center}\small\begin{tabular}{lll}\toprule
+Input layer & Expression & Output name\\\midrule
+\field{pak\_admin2} (HDX) & \field{"adm2\_name" IN ('Quetta', 'Pishin', 'Killa Abdullah', 'Chaman')} & Quetta Division (HDX)\\
+\field{pak\_admin2} (HDX) & \field{"adm2\_name" = 'Quetta'} & Quetta district, HDX\\
+\field{geoBoundaries-PAK-ADM2} & \field{"shapeName" = 'Quetta'} & Quetta district, geoBoundaries\\
+\field{District\_Boundary} (ALHASAN) & \field{upper("DISTRICT") = 'QUETTA'} & Quetta district, ALHASAN 2017\\\bottomrule
+\end{tabular}\end{center}
+\field{upper()} converts text to capitals, so the expression matches however the name is capitalised in the file. Style
+the three district layers as outlines only (\menu{Symbology > Simple Fill}, \menu{Fill style}: \emph{No Brush}) in
+distinct colours and patterns (Fig.~\ref{fig:ch02b_compare}).
+\shot{ch02b_compare}{Quetta district in three versions over Quetta Division (grey, HDX): HDX (blue), geoBoundaries
+(dashed orange), ALHASAN 2017 (purple). (1) the Layers panel; (2) the map.\label{fig:ch02b_compare}}{\linewidth}
+
+\section{Measuring the differences}
+Add a field \field{area\_km2} with the Field Calculator expression \field{\$area / 1e6} to each layer. With the project
+in EPSG:32642, \field{\$area} is in square metres. \menu{Vector > Geoprocessing Tools > Intersection} of two versions
+gives their shared area, and \menu{Difference} the area in one but not the other.
+\begin{center}\begin{tabular}{lr}\toprule
 Boundary & Area (km\textsuperscript{2}) \\\midrule
-Quetta Division: Quetta, Pishin, Killa Abdullah, Chaman (HDX 2022) & 14,477 \\
-Quetta district, HDX 2022 (three tehsils) & 3,761 \\
-Quetta district, geoBoundaries 2019 & 2,809 \\
-Quetta district, older administrative set (2010s) & 2,742 \\\bottomrule
-\end{tabular}
-\end{center}
-HDX 2022 and the older set share 2,699~km\textsuperscript{2}; HDX 2022 contains a further 1,062~km\textsuperscript{2} in
-the south-east. geoBoundaries 2019 lacks the western Panjpai lobe included by the other two; geoBoundaries 2019 and
-the older set each contain about 800~km\textsuperscript{2} that the other does not. Any value expressed per district
-(population density, hospitals per 100,000 people) therefore depends on the version used
-(Fig.~\ref{fig:ch02b_compare}).
-\shot{ch02b_compare}{Quetta district in three versions over Quetta Division (grey fill, HDX 2022): HDX 2022
-(blue), geoBoundaries 2019 (dashed orange), older administrative set (purple). (1) the Layers panel; (2) the map.\label{fig:ch02b_compare}}{\linewidth}
+Quetta Division, HDX & 14,474 \\
+Quetta district, HDX & 3,761 \\
+Quetta district, geoBoundaries (2019) & 2,809 \\
+Quetta district, ALHASAN (2017) & 2,742 \\\bottomrule
+\end{tabular}\end{center}
+HDX and ALHASAN share 2,699~km\textsuperscript{2}; HDX contains a further 1,062~km\textsuperscript{2} in the south-east,
+and ALHASAN 43~km\textsuperscript{2} that HDX does not. geoBoundaries lacks the western Panjpai lobe included by the other
+two; geoBoundaries and ALHASAN each contain about 800~km\textsuperscript{2} (862 and 795) that the other does not. Any
+value expressed per district therefore depends on the version used.
 
 \section{Electoral units and union councils}
-The older set contains the electoral geography of the delimitation in force before 2018
-(Fig.~\ref{fig:ch02b_political}): six Balochistan Assembly constituencies, PB-1 to PB-6; two National Assembly
-constituencies, NA-259 Quetta and NA-260 Quetta--Chagai--Mastung; and 65 union councils, the lowest elected tier.
-The Election Commission of Pakistan redrew constituencies after the 2017 and 2023 censuses; use the current gazette
-for any purpose other than historical comparison.
+Extract the Quetta features of \field{Provincial\_Constituency} and \field{Union\_Council} with the expression
+\field{upper("DISTRICT") = 'QUETTA'} (Fig.~\ref{fig:ch02b_political}). The provincial constituencies are PB-1 to PB-6
+of the delimitation in force before 2018. The Election Commission of Pakistan redrew constituencies after the 2017 and
+2023 censuses and publishes them only as lists and PDF maps (\url{https://ecp.gov.pk}); no official GIS version of the
+current constituencies is public.
+\shot{ch02b_political}{Provincial constituencies PB-1 to PB-6 (colours), the ALHASAN district outline (purple) and the
+65 union councils (grey lines). (1) the Layers panel; (2) the map.\label{fig:ch02b_political}}{\linewidth}
+Constituencies are drawn to contain similar populations: five seats divide the dense urban area, and PB-6 covers most
+of the rural west and south. A map shaded by constituency gives PB-6 the largest visual weight although each seat
+represents a similar number of voters; population density or a cartogram represents electoral weight correctly.
 
-Constituencies are drawn to contain similar populations. Five seats (PB-1 to PB-5) divide the dense urban area, and
-PB-6 covers most of the rural west and south. A map shaded by constituency therefore gives PB-6 the largest visual
-weight although each seat represents a similar number of voters. Population density per constituency, or a
-cartogram in which area is proportional to population, represents the electoral weight correctly.
-\shot{ch02b_political}{The older electoral map: (1) the Layers panel; (2) provincial assembly constituencies PB-1 to
-PB-6 (colours), the district outline of the same set (purple) and its union councils (grey lines).\label{fig:ch02b_political}}{\linewidth}
-
-\paragraph{Completeness check.} The union councils of the older set total 1,648~km\textsuperscript{2}, against
-2,742~km\textsuperscript{2} for the district in the same set. The rural councils of the west are missing, and
-433~km\textsuperscript{2} of union councils lie outside the set's own district boundary. A choropleth of union councils
-would present the missing area as empty land. Compare the area a layer covers with the area of the unit it claims to
-cover before using it.
+\paragraph{Completeness check.} The 65 union councils total 1,648~km\textsuperscript{2}, against 2,742~km\textsuperscript{2}
+for the district in the same dataset: the rural councils of the west are missing, and 433~km\textsuperscript{2} of the
+councils lie outside the dataset's own district boundary. Compare the area a layer covers with the area of the unit it
+claims to cover before using it.
 
 \section{Choosing a boundary}
-Use the smallest unit for which the data exist; use the units of the institutions that will read the result
-(districts for administration, constituencies for electoral questions); and cite the publisher and date of the
-boundary in every map and table. Quetta Division is the appropriate frame for regional questions: it contains the
-water sources of Pishin and the surrounding ranges and the trade route through Chaman to Afghanistan.
+Use the smallest unit for which the data exist; use the units of the institutions that will read the result; and cite
+the publisher, version and date of the boundary on every map and table. HDX is the official reference for
+administration; geoBoundaries (2019, from Wikipedia) and ALHASAN (2017, compiled) are useful for comparison and for
+units HDX does not provide.
 
 \checklist{
-\item I can obtain two or more versions of a boundary and state the publisher and date of each.
-\item I measured the area of each version and the area of their disagreement.
-\item I compared the area covered by a layer with the area of the unit it claims to cover.}
+\item \field{data/raw} holds the HDX, geoBoundaries and ALHASAN downloads, each in its own folder.
+\item I extracted Quetta from each version and measured the differences.
+\item I compared the area covered by the union councils with the area of the district.}

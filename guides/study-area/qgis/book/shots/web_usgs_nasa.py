@@ -1,11 +1,12 @@
 """Shot list, web part: USGS EarthExplorer (Landsat) and NASA Earthdata, in a separate empty Chrome profile.
 Registration forms are filled with placeholders and never submitted."""
 import sys
+from pathlib import Path
 sys.path.insert(0, r"C:/Users/Owner/dev/research-helpers/src")
 from research_helpers.browser_tutor import Browser, PLACEHOLDER
 
 FIG = r"C:/Users/Owner/dev/AhmadAmmar.github.io/guides/study-area/qgis/book/figs/"
-PROFILE = r"C:/Users/Owner/AppData/Local/Temp/claude/a37d9ee43acbb737/48d9d9b6-d85a-4a32-a8ea-1c8f722cc445/scratchpad/chrome_tutorial"
+PROFILE = str(Path.home() / "AppData/Local/tutorial_chrome_profile")  # empty browser profile for the tutorial
 STEP = sys.argv[1] if len(sys.argv) > 1 else "explore"
 
 
