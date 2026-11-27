@@ -1,58 +1,194 @@
-\section{Getting the images: four routes, and the one this book used}
-\goal{Know every way to get a satellite image of your area onto the QGIS canvas, and be able to repeat exactly how the
-images in this chapter were obtained.}
+\section{Obtaining satellite data from the providers}
+\label{sec:access}
+\goal{Register with the European and United States data providers, find the Sentinel-2 and Landsat scenes that
+cover Quetta on a chosen date, download them, store them in an organised folder, and prepare a clipped,
+analysis-ready image in QGIS without programming.}
 
-\subsection{Route 1: inside QGIS, the STAC catalogue browser}
+\paragraph{Prerequisites.} QGIS 4.2 with the plugins \emph{Semi-Automatic Classification Plugin} (SCP),
+\emph{OpenTopography DEM Downloader} and \emph{SRTM-Downloader} installed through \menu{Plugins > Manage and Install
+Plugins} (Chapter~1); a web browser; about 2.5~GB of free disk space; an e-mail address to which you have access.
+
+\subsection{Concepts}
+\begin{description}
+\item[Sentinel-2] A pair of European Space Agency (ESA) satellites in the Copernicus programme that record
+reflected sunlight in 13 spectral bands at 10, 20 and 60~m resolution and revisit each location every five days.
+\item[Processing level] The amount of correction applied to an image. \emph{Level-1C} (L1C) is reflectance measured
+at the top of the atmosphere. \emph{Level-2A} (L2A) is corrected for the atmosphere and represents reflectance at the
+ground surface; it is the level to use for measuring vegetation, water or soil.
+\item[Tile] Sentinel-2 products are cut into squares of 109.8 by 109.8~km named after the Military Grid Reference
+System, for example \field{T42RTU}. Quetta district spans two tiles, \field{T42RTU} and \field{T42RUU}.
+\item[SAFE] The folder format in which ESA delivers a product. It contains the image bands as JPEG~2000 files, a
+metadata file \field{MTD\_MSIL2A.xml}, and quality layers. It is downloaded as a zip file.
+\item[Landsat] The United States Geological Survey (USGS) and NASA series of satellites (since 1972). Landsat~8
+and~9 record 11 bands at 30~m resolution; \emph{Collection~2 Level-2} products are surface reflectance.
+\end{description}
+
+\subsection{Route 1: the Copernicus Browser (ESA)}
+The Copernicus Data Space Ecosystem distributes all Sentinel data free of charge. Searching does not require an
+account; downloading does.
+
+\paragraph{Register.}
 \begin{enumerate}
-\item In the \menu{Browser} panel, right-click \menu{STAC} and choose \menu{New STAC Connection}.
-\item Name it \emph{Earth Search (AWS)} and enter the address \field{https://earth-search.aws.element84.com/v1}; press
-\menu{OK}. No account is needed. Add \emph{Microsoft Planetary Computer}
-(\field{https://planetarycomputer.microsoft.com/api/stac/v1}) the same way.
-\item Expand the connection: its \emph{collections} appear (Fig.~\ref{fig:ch05a_browser_stac}): Copernicus DEM,
-Landsat, Sentinel-1, Sentinel-2.
-\item Expand a collection and then an \emph{item} (one scene); its \emph{assets} are the files: one per band
-(\field{red}, \field{nir}, \field{swir16}, ...), a true-colour \field{visual} image and a thumbnail.
-\item Drag an asset onto the map, or right-click it and choose \menu{Add Layer to Project}. QGIS streams it from the
-cloud (a \emph{cloud-optimised GeoTIFF}), reading only the part on screen; nothing is downloaded until you save it with
-right-click \menu{Export > Save As}.
+\item Open \url{https://browser.dataspace.copernicus.eu} and click \menu{Log in}. The sign-in page of the
+Copernicus Data Space Ecosystem opens (Fig.~\ref{fig:web_cop_login}).
+\item Click \menu{REGISTER}. Complete the form (Fig.~\ref{fig:web_cop_register}): first and last name, e-mail
+address, a password of at least eight characters, country, affiliation, sector and intended use. Accept the terms
+and conditions and press \menu{Register}.
+\item The service sends an e-mail with the subject \emph{Verify email}. Open it and follow its link within the
+stated time; the account is not active until you do.
+\item Return to \url{https://browser.dataspace.copernicus.eu} and log in with the e-mail address and password.
 \end{enumerate}
-This route is ideal for looking. For finding the best scene for a place and date it is slow, because collections hold
-millions of scenes worldwide.
+\shot{web_cop_login}{The Copernicus Data Space Ecosystem sign-in page. (1) \menu{REGISTER} opens the registration
+form.\label{fig:web_cop_login}}{\linewidth}
+\shot{web_cop_register_form}{The registration form, filled with placeholder values. (1) first name; (2) e-mail
+address, to which the verification message is sent; (3) password. The form was not submitted.\label{fig:web_cop_register}}{\linewidth}
 
-\shot{ch05a_browser_stac}{STAC catalogues in the \menu{Browser} (1): the STAC node, the Earth Search connection and its collections, including Copernicus DEM, Landsat, Sentinel-1 and Sentinel-2 Level-2A.\label{fig:ch05a_browser_stac}}{\linewidth}
+\paragraph{Search.}
+\begin{enumerate}
+\item Click the \menu{SEARCH} tab (Fig.~\ref{fig:web_cop_search}). Under \menu{DATA SOURCES} tick
+\menu{SENTINEL-2}.
+\item Under \menu{SENTINEL-2}, tick \menu{L2A} only and drag the cloud-cover slider to 10\%
+(Fig.~\ref{fig:web_cop_filters}). Scenes with more than 10\% cloud over the whole tile are excluded.
+\item Scroll to \menu{TIME RANGE} and enter the dates in the form \field{YYYY-MM-DD}: from \field{2025-09-01} until
+\field{2025-09-30} (Fig.~\ref{fig:web_cop_dates}).
+\item Move the map so that it shows Quetta and press \menu{Search}. Without a drawn area of interest, the search
+uses the visible map.
+\end{enumerate}
+The search of 27 November 2026 returned 31 Level-2A products (Fig.~\ref{fig:web_cop_results}). Each entry gives the
+product name, the instrument, the file size (about 0.5 to 1.2~GB) and the sensing time in Coordinated Universal Time
+(UTC). The product name encodes these properties:
+\begin{center}\small\field{S2C\_MSIL2A\_20250927T060651\_N0511\_R134\_T42RTU\_20250927T091813.SAFE}\end{center}
+satellite Sentinel-2C; instrument MSI; level 2A; sensing date and time 27 September 2025, 06:06:51 UTC; processing
+baseline 05.11; relative orbit 134; tile 42RTU; date of processing.
+\shot{web_cop_search}{The \menu{SEARCH} tab of the Copernicus Browser. (1) the tab; (2) the Sentinel-2 data source.\label{fig:web_cop_search}}{\linewidth}
+\shot{web_cop_filters}{Filters for Sentinel-2: (1) the L2A level; (2) maximum cloud cover, set to 10\%.\label{fig:web_cop_filters}}{\linewidth}
+\shot{web_cop_dates}{The time range (1), entered as 2025-09-01 to 2025-09-30, and the \menu{Search} button.\label{fig:web_cop_dates}}{\linewidth}
+\shot{web_cop_results}{Search results: 31 products, with their footprints drawn on the map. The icons at the right
+of each entry show metadata, zoom to the footprint and download the product.\label{fig:web_cop_results}}{\linewidth}
 
-\subsection{Route 2: a web portal, then Layer > Add Raster Layer}
-Search by drawing your area, a date range and a cloud limit, download, then add the file in QGIS with
-\menu{Layer > Add Layer > Add Raster Layer} (\menu{Ctrl + Shift + R}) or by dragging it onto the map.
-\begin{itemize}
-\item \textbf{Copernicus Browser} (\url{https://browser.dataspace.copernicus.eu}): Sentinel-1, 2, 3 and 5P; free
-account. Good previews of every date.
-\item \textbf{USGS EarthExplorer} (\url{https://earthexplorer.usgs.gov}): Landsat back to 1972, SRTM and ASTER
-elevation; free account.
-\item \textbf{NASA Earthdata Search} (\url{https://search.earthdata.nasa.gov}): MODIS, VIIRS, GEDI, SMAP, NISAR;
-free Earthdata login.
-\end{itemize}
-Downloads come as large archives (a Sentinel-2 scene is about 1 GB for all bands); unzip and add the band files you need.
+\paragraph{Download.} When logged in, the arrow icon at the right of a result downloads the product. To find a known
+product directly, type the beginning of its name into \menu{Product name}, for example
+\field{S2C\_MSIL2A\_20250927}; Fig.~\ref{fig:web_ff_results} shows the two tiles of 27 September 2025 that cover
+Quetta. The browser first transfers the product into the web page, showing a progress bar
+(Fig.~\ref{fig:web_ff_downloading}), and then saves the zip file to the browser's download folder. Each tile is
+about 1.2~GB; on the connection used for this book the transfer took about four minutes per tile.
+\shot{web_ff_results}{A logged-in search by product name returns the two tiles of 27 September 2025: T42RUU and
+T42RTU. The account name is blurred.\label{fig:web_ff_results}}{\linewidth}
+\shot{web_ff_downloading}{Download in progress (2\%) for tile T42RTU.\label{fig:web_ff_downloading}}{\linewidth}
 
-\subsection{Route 3: plugins}
-The \emph{Semi-Automatic Classification Plugin} searches and downloads Sentinel and Landsat inside QGIS and adds
-classification tools; \emph{QuickMapServices} adds satellite \emph{basemaps} (pictures only, not measurable bands).
-Install them from \menu{Plugins > Manage and Install Plugins} (Chapter 1).
+\subsection{Route 2: USGS EarthExplorer (Landsat)}
+\paragraph{Register.} Open \url{https://ers.cr.usgs.gov/register}. The USGS registration has several pages: user
+name and password (Fig.~\ref{fig:web_usgs_register}), then contact details, affiliation and intended use. Confirm
+the e-mail address with the link sent to it, then log in at \url{https://earthexplorer.usgs.gov} with
+\menu{Login} at the top right.
+\shot{web_usgs_register}{The first page of USGS registration, with placeholder values: (1) user name; (2) password.
+The form was not submitted.\label{fig:web_usgs_register}}{\linewidth}
 
-\subsection{Route 4: a short Python script (what this book did)}
-The images in this chapter were found and clipped with a script, \field{prep\_satellite.py}, run once in a Python
-environment with the libraries \emph{pystac-client} and \emph{rasterio} (a terminal command, not inside QGIS):
-\begin{center}\field{python prep\_satellite.py}\end{center}
-It asks the same STAC catalogues as Route 1, but with filters: the Quetta valley rectangle, a season and less than 10\%
-cloud; it picks the clearest day, mosaics the two Sentinel-2 tiles that cover the valley, and saves small GeoTIFFs in
-UTM 42N into \field{work/sat}. The core of the search:
-\lstinputlisting[language=Python,firstline=47,lastline=53]{../prep_satellite.py}
-The script records exactly which scenes it used in \field{work/sat/sources.json} (scene identifiers, dates, cloud
-cover): Sentinel-2 tiles 42RTU and 42RUU of 27 September 2025 and 19 February 2026, and the Sentinel-1 scene of
-31 August 2025. Scripts are repeatable: change the rectangle and dates and the same steps fetch Gwadar or Turbat.
+\paragraph{Search.}
+\begin{enumerate}
+\item In \menu{Search Criteria}, under \menu{Polygon}, choose \menu{Decimal} and click \menu{Add Coordinate}. Enter
+latitude \field{30.00} and longitude \field{66.80} (Fig.~\ref{fig:web_ee_coordinate}) and press \menu{Add}. Repeat
+for (30.00, 67.25), (30.30, 67.25) and (30.30, 66.80). The four corners enclose the Quetta valley.
+\item Under \menu{Date Range}, enter \field{09/01/2025} and \field{09/30/2025} (month, day, year;
+Fig.~\ref{fig:web_ee_criteria}).
+\item Click \menu{Data Sets}, type \field{Landsat 8-9} into \menu{Data Set Search}, choose \emph{(All Matched
+Results)}, and tick \menu{Landsat 8-9 OLI/TIRS C2 L2} under \menu{Landsat > Landsat Collection 2 Level-2}
+(Fig.~\ref{fig:web_ee_datasets}). If a notice about processing delays appears, read it and press \menu{OK}.
+\item Click \menu{Results}. The search of 27 November 2026 returned eight scenes (Fig.~\ref{fig:web_ee_results}).
+After logging in, the download icon below each scene offers the product bundle.
+\end{enumerate}
+\shot{web_ee_coordinate}{\menu{Add New Coordinate} in decimal degrees: (1) latitude; (2) longitude.\label{fig:web_ee_coordinate}}{\linewidth}
+\shot{web_ee_criteria}{The search area as four corner coordinates, drawn as a polygon on the map, and (2) the date range.\label{fig:web_ee_criteria}}{\linewidth}
+\shot{web_ee_datasets}{\menu{Data Sets}: (1) the data set search box.\label{fig:web_ee_datasets}}{\linewidth}
+\shot{web_ee_results}{Results: eight Landsat 8-9 Collection 2 Level-2 scenes for September 2025.\label{fig:web_ee_results}}{\linewidth}
 
-\subsection{Seeing the result in QGIS}
-Whatever the route, the image becomes a layer (Fig.~\ref{fig:ch05a_window_s2}). Keep one group per source, name each
-layer with sensor and date, and leave unused layers unticked: QGIS only draws ticked layers, so the map stays fast.
+\subsection{Route 3: NASA Earthdata}
+NASA's Earthdata Search (\url{https://search.earthdata.nasa.gov}) covers MODIS, VIIRS, the Harmonized Landsat
+Sentinel-2 product (HLS), SRTM elevation and many other collections (Fig.~\ref{fig:web_nasa_search}). Searching
+is open; downloading requires an Earthdata Login, created at \url{https://urs.earthdata.nasa.gov/users/new}
+(Fig.~\ref{fig:web_nasa_register}) and confirmed by e-mail. The same login is used by the SRTM-Downloader plugin
+and by SCP for HLS products.
+\shot{web_nasa_search}{Earthdata Search with the keyword \emph{HLS Sentinel-2} (1).\label{fig:web_nasa_search}}{\linewidth}
+\shot{web_nasa_register}{Earthdata Login registration with placeholder values; (1) the user name, (2) the e-mail
+address. The form was not submitted.\label{fig:web_nasa_register}}{\linewidth}
 
-\shot{ch05a_window_s2}{The satellite layers in the QGIS window. (1) the \emph{Satellite} group in the Layers panel, one layer per image, named with sensor and date; only the summer Sentinel-2 scene is ticked; (2) the canvas shows it in true colour; (3) the project stays in UTM 42N, the CRS the images were saved in.\label{fig:ch05a_window_s2}}{\linewidth}
+\subsection{Route 4: inside QGIS}
+\paragraph{The STAC catalogue browser.} A SpatioTemporal Asset Catalog (STAC) is a standard index of satellite
+scenes. QGIS 4 reads STAC catalogues in the \menu{Browser} panel without a plugin: right-click \menu{STAC},
+choose \menu{New STAC Connection}, name it \emph{Earth Search (AWS)} and enter
+\field{https://earth-search.aws.element84.com/v1}. The collections then appear (Fig.~\ref{fig:ch05a_browser_stac}).
+An item's assets (bands) can be dragged onto the map; QGIS reads only the part shown.
+\shot{ch05a_browser_stac}{The Earth Search STAC catalogue in the Browser panel (1), listing Copernicus DEM,
+Landsat, Sentinel-1 and Sentinel-2 collections.\label{fig:ch05a_browser_stac}}{\linewidth}
+
+\paragraph{Semi-Automatic Classification Plugin.} \menu{SCP > Download products} searches and downloads Sentinel-2,
+Landsat and HLS (Fig.~\ref{fig:ch05a_scp_search}). Enter the upper-left (UL) and lower-right (LR) corners
+(66.80, 30.30 and 67.25, 30.00), the dates, and a maximum cloud cover of 10\%, then press \menu{Find}. For Quetta in
+September 2025 SCP listed 20 products, Level-1C and Level-2A, with a preview of the selected one. Before
+downloading, enter the Copernicus and Earthdata accounts on the \menu{Login data} tab
+(Fig.~\ref{fig:ch05a_scp_login}). With \menu{Preprocess images} ticked, SCP converts Level-1C to surface
+reflectance after download.
+\shot{ch05a_scp_search}{SCP \menu{Download products}: (1) upper-left corner; (2) date range; (3) maximum cloud cover;
+(4) \menu{Find}; (5) the product list; (6) \menu{RUN} to download.\label{fig:ch05a_scp_search}}{\linewidth}
+\shot{ch05a_scp_login}{SCP \menu{Login data}: (1) Copernicus Data Space Ecosystem account; (2) NASA Earthdata
+account for HLS.\label{fig:ch05a_scp_login}}{\linewidth}
+
+\paragraph{Elevation from OpenTopography.} The OpenTopography DEM Downloader is a Processing tool
+(\menu{Processing Toolbox > OpenTopography > OpenTopography DEM Downloader}; Fig.~\ref{fig:ch05a_opentopo}). It
+requires a free API key: register at \url{https://portal.opentopography.org}, open \menu{MyOpenTopo > Request API
+Key}, and paste the key into the tool. Choose \emph{Copernicus Global DSM 30m}, set the extent to the area of interest
+(the button at the right of the field offers \menu{Calculate from Layer} and \menu{Draw on Map Canvas}), and save the
+output into \field{data/raw}.
+\shot{ch05a_opentopo}{OpenTopography DEM Downloader: (1) the elevation model; (2) the extent; (3) the API key.\label{fig:ch05a_opentopo}}{\linewidth}
+
+\subsection{Storing and preparing the download}
+\begin{enumerate}
+\item Move each zip file from the download folder into the project's raw-data folder, one folder per acquisition:
+\field{qgis/data/raw/sentinel2\_2025-09-27/}. Do not rename the files; the name records the product.
+\item Extract each zip in place (File Explorer: right-click, \menu{Extract All}). Reading a 1.2~GB zip directly is
+possible but slow; in our test, QGIS stopped responding while scanning the compressed files.
+\item In the \menu{Browser} panel, right-click the folder \field{data/raw} and choose \menu{Add as a Favorite}. It
+then appears under \menu{Favorites} (Fig.~\ref{fig:ch05a_favourite}).
+\item Open \menu{Layer > Add Layer > Add Raster Layer} (\menu{Ctrl + Shift + R}), choose the metadata file
+\field{MTD\_MSIL2A.xml} of the first tile as the source, and press \menu{Add} (Fig.~\ref{fig:ch05a_addraster}).
+QGIS asks which part of the product to load: choose \emph{Bands B2, B3, B4, B8 with 10m resolution}. Repeat for
+the second tile.
+\end{enumerate}
+\shot{ch05a_favourite}{The download folder as a Browser favourite: (1) \menu{Favorites}; (2) the folder of 27
+September 2025 with the extracted SAFE products and the original zip files.\label{fig:ch05a_favourite}}{\linewidth}
+\shot{ch05a_addraster}{\menu{Data Source Manager > Raster}: (1) the Raster page; (2) the source file
+\field{MTD\_MSIL2A.xml}; (3) \menu{Add}.\label{fig:ch05a_addraster}}{\linewidth}
+
+\paragraph{Join the tiles.} \menu{Raster > Miscellaneous > Build Virtual Raster} creates a small file (VRT) that
+refers to both tiles as one image without copying them (Fig.~\ref{fig:ch05a_vrt}). Select the two 10~m layers as
+input, keep \menu{Resolution: Average}, leave \menu{Place each input file into a separate band} unticked, and save
+the result as \field{data/work/s2\_20250927\_10m\_mosaic.vrt}.
+\shot{ch05a_vrt}{Build Virtual Raster: (1) the two tiles; (2) resolution; (3) unticked, so the tiles are joined side by
+side rather than stacked; (4) the output file.\label{fig:ch05a_vrt}}{\linewidth}
+
+\paragraph{Clip to the study area.} \menu{Raster > Extraction > Clip Raster by Extent} cuts out the Quetta valley
+(Fig.~\ref{fig:ch05a_clip}). Set the extent to \field{287788,331708,3320078,3354078 [EPSG:32642]} (west, east, south,
+north in metres of UTM zone 42N) or draw it on the map. Under \menu{Advanced Parameters}, \menu{Additional command-line
+parameters} \field{-b 1 -b 2 -b 3 -b 4} keeps the four reflectance bands and drops the auxiliary ones. Save as a
+GeoTIFF in \field{data/work}.
+\shot{ch05a_clip}{Clip Raster by Extent: (1) the virtual mosaic as input; (2) the extent; (3) the output file.\label{fig:ch05a_clip}}{\linewidth}
+
+The clip ran in 9 seconds and produced a GeoTIFF of 4,393 by 3,401 pixels at 10~m (44 by 34~km) with four bands, in
+the order B4 (red, 665~nm), B3 (green, 560~nm), B2 (blue, 490~nm) and B8 (near infrared, 842~nm); the file is
+119.5~MB. Displayed with bands 1, 2 and 3 as red, green and blue it gives the true-colour image of
+Fig.~\ref{fig:ch05a_result}.
+\shot{ch05a_result}{The clipped Sentinel-2 Level-2A image of 27 September 2025 (2), listed in the Layers panel (1)
+with its band order.\label{fig:ch05a_result}}{\linewidth}
+
+\checkbox{The Layers panel lists the clipped layer with four bands; the status bar shows EPSG:32642; the city appears
+grey-blue in the centre of the valley. If the image is black, open \menu{Layer Properties > Symbology} and press
+\menu{Min / Max Value Settings > Cumulative count cut} (Section~\ref{sec:howsees}).}
+
+\paragraph{Record the source.} Write the product names, the download date and the processing steps into
+\field{SOURCES.md} in the project folder (Section~\ref{sec:organise}). The four steps above are also recorded in
+\menu{Processing > History} with their exact parameters (Chapter~\ref{ch:record}).
+
+\paragraph{Limitations.} Portals change their pages; menu names in this section are those of November 2026.
+Copernicus Browser downloads whole tiles; for small areas the Sentinel Hub \emph{analytical download} of a logged-in
+account, or the STAC route, transfers less data. Level-2A reflectance is stored as integers scaled by 10,000 with
+an offset of $-1{,}000$ in processing baseline 04.00 and later; divide accordingly before computing indices.

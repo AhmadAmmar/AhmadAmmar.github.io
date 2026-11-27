@@ -343,7 +343,68 @@ def sat(name, bands=None, also=()):
     return f
 
 
+RAWS2 = r"C:/Users/Owner/dev/AhmadAmmar.github.io/guides/study-area/qgis/data/raw/sentinel2_2025-09-27/"
+WORKD = r"C:/Users/Owner/dev/AhmadAmmar.github.io/guides/study-area/qgis/data/work/"
+
+
+def s2_subs():
+    import glob
+    from osgeo import gdal
+    return [gdal.Open(x).GetMetadata("SUBDATASETS")["SUBDATASET_1_NAME"] for x in sorted(glob.glob(RAWS2 + "*.SAFE/MTD_MSIL2A.xml"))]
+
+
+def favourite_raw():
+    """Browser: add the download folder as a Favorite (right-click > Add as a Favorite), then open it."""
+    from qgis.PyQt.QtWidgets import QTreeView
+    tv = next(v for v in T.dock("Browser").findChildren(QTreeView) if v.isVisible())
+    m = tv.model()
+    while hasattr(m, "sourceModel") and not hasattr(m, "addFavoriteDirectory"):
+        m = m.sourceModel()
+    fav = m.index(0, 0)
+    if not any(str(m.index(r, 0, fav).data()) == "raw" for r in range(m.rowCount(fav))):
+        m.addFavoriteDirectory(r"C:/Users/Owner/dev/AhmadAmmar.github.io/guides/study-area/qgis/data/raw")
+    return T.browser_open("Favorites", "raw", "sentinel2_2025-09-27", "T42RTU")
+
+
+def add_raster_dialog():
+    """Data Source Manager > Raster, with the scene's metadata file typed into Source."""
+    T.action("Data Source Manager").trigger(); QApplication.processEvents()
+    d = T.top("Data Source Manager")
+    ix = T.find(d, "item:Raster")
+    if isinstance(ix, tuple):
+        ix[0].setCurrentIndex(ix[1])
+    import glob
+    path = sorted(glob.glob(RAWS2 + "*T42RTU*.SAFE/MTD_MSIL2A.xml"))[0]
+    from qgis.gui import QgsFileWidget
+    fw = next((w for w in d.findChildren(QgsFileWidget) if w.isVisible()), None)
+    if fw:
+        fw.setFilePath(path.replace("/", "\\"))
+    return d
+
+
+def show_clip():
+    lyr = (P.mapLayersByName("Sentinel-2 L2A, 27 Sep 2025, Quetta valley (clipped)") or [None])[0]
+    if lyr is None:
+        lyr = QgsRasterLayer(WORKD + "s2_20250927_10m_quetta.tif", "Sentinel-2 L2A, 27 Sep 2025, Quetta valley (clipped)")
+        P.addMapLayer(lyr, False); (root.findGroup("Sentinel-2, 27 Sep 2025 (downloaded)") or root.insertGroup(0, "Sentinel-2, 27 Sep 2025 (downloaded)")).addLayer(lyr)
+    rgb(lyr.name(), (1, 2, 3)); only(lyr.name(), basemap=False); zoom(lyr.name(), 1.0); iface.setActiveLayer(lyr)
+
+
 PLAN = {
+ "ch05a_public": [
+  dict(name="ch05a_favourite", setup=favourite_raw, wait=4000, marks=lambda: ["item:Favorites", "item:sentinel2_2025-09-27"]),
+  dict(name="ch05a_addraster", setup=lambda: setattr(builtins, "_dsm", add_raster_dialog()), wait=2500, target=lambda: builtins._dsm,
+       marks=lambda: ["item:Raster", "Source", "Add"], teardown=lambda: builtins._dsm.close()),
+  dict(name="ch05a_vrt", **tool("gdal:buildvirtualraster", {"INPUT": s2_subs(), "RESOLUTION": 0, "SEPARATE": False,
+       "OUTPUT": WORKD + "s2_20250927_10m_mosaic.vrt"}), marks=lambda: ["Input layers", "Resolution", "Place each input file", "Virtual"]),
+  dict(name="ch05a_clip", **tool("gdal:cliprasterbyextent", {"INPUT": WORKD + "s2_20250927_10m_mosaic.vrt",
+       "PROJWIN": "287788.8,331708.8,3320078.5,3354078.5 [EPSG:32642]", "DATA_TYPE": 0, "EXTRA": "-b 1 -b 2 -b 3 -b 4",
+       "OUTPUT": WORKD + "s2_20250927_10m_quetta.tif"}), marks=lambda: ["Input layer", "Clipping extent", "Clipped (extent)"]),
+  dict(name="ch05a_result", setup=show_clip, wait=6000, marks=lambda: [T.dock("Layers"), c]),
+  dict(name="ch05a_opentopo", **tool("OTDEMDownloader:OpenTopography DEM Downloader", {"DEMs": 3,
+       "Extent": "287788.8,331708.8,3320078.5,3354078.5 [EPSG:32642]", "OT_AUTH_TOKEN": "", "OUTPUT": WORKD + "dem_cop30_quetta.tif"}),
+       marks=lambda: ["Select DEM", "Define extent", "access key"]),
+ ],
  "ch00_window": [
   dict(name="ch00_tour", setup=view(TEH, "Main roads (OSM)", "Quetta City boundary (OpenStreetMap)"),
        marks=lambda: [mw.menuBar(), next(t for t in mw.findChildren(QToolBar) if t.isVisible()), T.dock("Browser"), T.dock("Layers"), c, "EPSG:"]),
