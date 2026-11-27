@@ -1,0 +1,6 @@
+data/raw/
+data/work/
+book/build/
+.Rproj.user/
+.Rhistory
+.RData
