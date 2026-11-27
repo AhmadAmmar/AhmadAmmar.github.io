@@ -1,0 +1,111 @@
+\chapter{Installing R and RStudio, and arranging the workspace}\label{ch:rsetup}
+\goal{Install R, Rtools and RStudio; create a project; arrange the four panes for reading code, reading output and
+viewing plots; and install the packages used in this book.}
+
+\section{Concepts}
+\begin{description}
+\item[R] The programming language and the program that runs it.
+\item[Rtools] A set of compilers that R on Windows needs to build packages from source code. Most packages install
+without it, but some require it.
+\item[RStudio] An integrated development environment (IDE) for R: an editor, a console, and panes for data, files and
+plots in one window. It runs R; it does not replace it.
+\item[Package] A collection of R functions, documentation and data, installed from the Comprehensive R Archive Network
+(CRAN) with \texttt{install.packages()} and loaded with \texttt{library()}.
+\item[Project] A folder with an \texttt{.Rproj} file. Opening the project sets the working directory to that folder,
+so all paths in the scripts are relative to it.
+\end{description}
+
+\section{Installing R}
+\begin{enumerate}
+\item Open \url{https://cloud.r-project.org} and click \menu{Download R for Windows} (Fig.~\ref{fig:cran_home}), then
+\menu{base}.
+\item Click \menu{Download R-4.6.2 for Windows} (Fig.~\ref{fig:cran_base}; the version number changes with each
+release). Run the installer with the default options. This book was produced with R~4.5.0; any later 4.x version
+works.
+\end{enumerate}
+\shot{web_cran_home}{CRAN: (1) \menu{Download R for Windows}.\label{fig:cran_home}}{\linewidth}
+\shot{web_cran_base}{The Windows installer of R: (1) the download link, here R~4.6.2 (88~MB).\label{fig:cran_base}}{\linewidth}
+
+\section{Installing Rtools}
+Open \url{https://cloud.r-project.org/bin/windows/Rtools/} (Fig.~\ref{fig:rtools}). Rtools~4.5 serves R~4.5.0 and
+later. Download the installer from its page and install with the default options.
+\shot{web_rtools}{Rtools versions: (1) Rtools~4.5, for R~4.5.0 and later.\label{fig:rtools}}{\linewidth}
+
+\section{Installing RStudio}
+Open \url{https://posit.co/download/rstudio-desktop/}; the address currently leads to the RStudio User Guide, where
+\menu{Download RStudio} (Fig.~\ref{fig:rstudio}) opens the list of installers. Choose the Windows installer and run it.
+Install R before RStudio, so that RStudio finds it.
+\shot{web_rstudio}{The RStudio User Guide, release 2026.11.1: (1) \menu{Download RStudio}.\label{fig:rstudio}}{\linewidth}
+
+\section{Creating a project}
+\begin{enumerate}
+\item \menu{File > New Project > New Directory > New Project}; name it \field{habitat-r} and choose a parent folder.
+\item Inside the project create the folders \field{R} (scripts), \field{data/raw} (downloads), \field{data/work}
+(derived files) and \field{outputs} (tables and figures).
+\item Disable saving of the workspace: \menu{Tools > Global Options > General}, set \menu{Save workspace to .RData on
+exit} to \emph{Never} and untick \menu{Restore .RData into workspace at startup}. Results are then always reproduced
+from the scripts, not from a saved state.
+\end{enumerate}
+
+\section{The four panes}
+RStudio divides its window into four panes (Fig.~\ref{fig:panes}):
+\begin{itemize}
+\item \textbf{Source} (top left): the editor for scripts;
+\item \textbf{Console} (bottom left): where R runs commands and prints results;
+\item \textbf{Environment, History} (top right): the objects in memory;
+\item \textbf{Files, Plots, Packages, Help, Viewer} (bottom right).
+\end{itemize}
+\shot{r1_panes}{The four panes with a wide editor: script lines appear whole.\label{fig:panes}}{\linewidth}
+
+\paragraph{Width of the editor.} If the left column is narrow, long lines are cut off or wrapped and code becomes hard
+to read (Fig.~\ref{fig:panes_narrow}). Drag the vertical divider between the columns to the right, or use the zoom
+shortcuts below.
+\shot{r1_panes_narrow}{A narrow left column: soft-wrapped lines break in the middle of expressions.\label{fig:panes_narrow}}{\linewidth}
+
+\paragraph{Arrangement.} \menu{Tools > Global Options > Pane Layout} (Fig.~\ref{fig:panelayout}) assigns each quadrant
+and the tabs in it. A common alternative places the Console at the top right, beside the editor, which suits wide
+monitors. \menu{Restore Default Layout} returns to the arrangement shown here.
+\shot{r1_pane_options}{\menu{Global Options > Pane Layout}: the quadrants and the tabs assigned to each.\label{fig:panelayout}}{\linewidth}
+
+\paragraph{Zooming a pane.} For a task that needs one pane, enlarge it:
+\begin{center}\begin{tabular}{ll}\toprule
+Task & Shortcut (\menu{View > Panes})\\\midrule
+Reading or writing a script & \menu{Ctrl + Shift + 1}, Zoom Source \\
+Reading long output or wide tables & \menu{Ctrl + Shift + 2}, Zoom Console \\
+Inspecting objects & \menu{Ctrl + Shift + 8}, Zoom Environment \\
+Viewing a plot & \menu{Ctrl + Shift + 6}, Zoom Plots \\
+Back to all four panes & \menu{Ctrl + Shift + Alt + 0}, Show All Panes \\\bottomrule
+\end{tabular}\end{center}
+The screenshots in the following chapters use these arrangements.
+
+\paragraph{Line length and fonts.} Code that must be read in one view should fit the editor. Set:
+\begin{itemize}
+\item \menu{Global Options > Code > Display}: tick \menu{Show margin}, \menu{Margin column} \field{70}, and
+\menu{Soft-wrap source files} (Fig.~\ref{fig:display}). The margin is a vertical line at column 70; keep code to its
+left. \menu{Soft-wrap at margin column} wraps any longer line at the margin.
+\item \menu{Global Options > Appearance}: \menu{Editor font size} 12 for screens of 1080 pixels height
+(Fig.~\ref{fig:appearance}); a theme with dark text on a light background prints and projects best.
+\end{itemize}
+Writing short lines is also good practice: the tidyverse style guide recommends at most 80 characters.
+\shot{r1_options_display}{\menu{Global Options > Code > Display}: show margin at column 70 and soft-wrap.\label{fig:display}}{\linewidth}
+\shot{r1_options_appearance}{\menu{Global Options > Appearance}: editor font, font size and theme.\label{fig:appearance}}{\linewidth}
+
+\section{Installing packages}
+In the Console:
+\begin{lstlisting}[language=R]
+pk <- c("terra", "sf", "geodata", "rgbif", "CoordinateCleaner",
+        "maxnet", "ENMeval", "ggplot2", "tidyterra", "rnaturalearth")
+install.packages(pk)            # once per computer
+sapply(pk, \(p) as.character(packageVersion(p)))
+\end{lstlisting}
+The last line lists the installed versions (Fig.~\ref{fig:packages}); report them in the methods section of a
+publication. \texttt{renv::init()} records the exact versions in the project, so that the analysis can be repeated
+with the same versions later.
+\shot{r1_packages}{Package versions used in this book, listed in the zoomed Console.\label{fig:packages}}{\linewidth}
+
+\checklist{
+\item R, Rtools and RStudio are installed; \texttt{R.version.string} prints the version.
+\item The project \field{habitat-r} exists with the folders \field{R}, \field{data/raw}, \field{data/work} and
+\field{outputs}.
+\item I can switch between the zoomed panes and back to all four.
+\item The margin is at 70 characters and the packages are installed.}

@@ -1,0 +1,27 @@
+\chapter*{How to use this book}
+\goal{Model where the snow leopard and the Himalayan brown bear can find suitable habitat in the Hindu Kush,
+Karakoram and western Himalaya, and produce publication-ready code, tables, figures and statements of uncertainty,
+starting from a computer without R.}
+
+\paragraph{Question.} Which parts of the region 66--82°E, 30--38.5°N have a climate suitable for each species, how
+much of that area lies in each country, and how far do the two species' suitable areas overlap?
+
+\paragraph{Method.} Species distribution modelling: records of where a species has been observed are compared with
+the environment available in the region, and a statistical model (Maxent) estimates how suitability changes with
+climate. The model is evaluated on records it did not see, and its limitations are stated.
+
+\paragraph{Software and data.} R 4.5, RStudio 2026.11, and the packages \texttt{terra}, \texttt{geodata},
+\texttt{rgbif}, \texttt{CoordinateCleaner}, \texttt{maxnet}, \texttt{ENMeval}, \texttt{ggplot2}, \texttt{tidyterra}
+and \texttt{rnaturalearth}. Data: species records from the Global Biodiversity Information Facility (GBIF), climate from
+WorldClim 2.1, boundaries from Natural Earth. All are free; no account is needed.
+
+\paragraph{Code.} The analysis is four scripts in the folder \texttt{R/} of the project, run in order. Every line is
+shorter than 70 characters so that it fits the editor and the screenshots. Listings in the book are taken directly
+from these files.
+
+\paragraph{Screenshots.} Each shows the whole RStudio window. The pane arrangement changes with the task: the
+editor enlarged when code is read, the console enlarged when output is read, the Plots pane enlarged for graphics
+(Chapter~\ref{ch:rsetup}).
+
+\paragraph{Sensitive data.} The exact locations of threatened species can help poachers. This book shows records only
+aggregated to 1° cells (about 100~km) and publishes suitability, not locations.

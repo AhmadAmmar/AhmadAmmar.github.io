@@ -1,0 +1,67 @@
+\chapter{From analysis to publication}
+\goal{Make the analysis reproducible, report it completely, cite the data, handle sensitive locations, and state the
+limitations.}
+
+\section{Reproducibility}
+\begin{enumerate}
+\item The project contains everything needed: the scripts in \field{R/}, raw downloads in \field{data/raw}, derived
+files in \field{data/work}, results in \field{outputs}. Running the four scripts in order on a new computer reproduces
+the results: \texttt{for (f in sort(list.files("R", full.names = TRUE))) source(f)}.
+\item Record package versions with \texttt{renv::init()} (creates \field{renv.lock}) or at least with
+\texttt{sessionInfo()} saved to \field{outputs}.
+\item Fix random numbers with \texttt{set.seed()} (the background sample uses \texttt{set.seed(2026)}).
+\item Keep the project under version control (git), excluding \field{data/} if it is large.
+\end{enumerate}
+
+\section{Reporting}
+The ODMAP protocol (Overview, Data, Model, Assessment, Prediction; Zurell et al.\ 2020, \emph{Ecography} 43:1261--1277)
+lists what a species distribution model publication must report. For this analysis: the study area and resolution;
+the record source, query date, cleaning and thinning, with the counts of Table~\ref{tab:cleaning}; the predictors and
+their selection; the algorithm, feature classes, regularisation, background and evaluation (Table~\ref{tab:models});
+the threshold; and the limitations below.
+
+\section{Citing the data}
+\begin{itemize}
+\item GBIF: records retrieved with \texttt{occ\_search()} do not receive a DOI. For publication, request the same query
+with \texttt{occ\_download()} (free GBIF account), or register a \emph{derived dataset} at
+\url{https://www.gbif.org/derived-dataset} listing the datasets used, and cite its DOI.
+\item WorldClim 2.1: Fick and Hijmans (2017), \emph{International Journal of Climatology} 37:4302--4315.
+\item Natural Earth boundaries: public domain; state that boundaries are de facto and not an endorsement.
+\item Software: cite R, \texttt{maxnet}, \texttt{ENMeval} and \texttt{terra} (\texttt{citation("ENMeval")}).
+\end{itemize}
+
+\section{Sensitive locations}
+Exact locations of threatened species are withheld by iNaturalist and by many GBIF publishers. Publish suitability
+maps and records aggregated to coarse cells (Fig.~\ref{fig:fig1}), not point maps; do not publish coordinates in
+supplementary tables.
+
+\section{Limitations}
+\begin{itemize}
+\item \textbf{Small samples}: 25 and 22 records after thinning. Estimates of suitable area and responses are
+uncertain, and several models are similarly supported (Chapter~4).
+\item \textbf{Location precision}: records obscured by up to 30~km limit the resolution to about 18~km; habitat
+features smaller than that (cliffs, meadows, valleys) cannot be represented.
+\item \textbf{Sampling bias}: records cluster where observers travel (Ladakh, Gilgit-Baltistan, trekking routes).
+Thinning reduces but does not remove this bias.
+\item \textbf{Climate only}: the models describe climatic suitability, not occupancy. Prey, land use, persecution and
+connectivity are not included.
+\item \textbf{Background extent}: suitability is relative to the study area chosen; a different extent gives different
+values.
+\item \textbf{Current climate}: WorldClim represents 1970--2000. Projections under future climate require separate
+climate scenarios and add their own uncertainty.
+\end{itemize}
+
+\section{Exercises}
+\begin{enumerate}
+\item Fit the five snow leopard models within 2 AICc units and map the cells where their suitable/unsuitable
+classifications disagree.
+\item Add terrain ruggedness (computed from elevation with \texttt{terra::terrain()}) as a predictor and compare the
+overlap $D$.
+\item Repeat the analysis at 5 arc-minutes with only the records of uncertainty below 10~km, and compare.
+\end{enumerate}
+
+\checklist{
+\item The four scripts reproduce the tables and figures on a new computer.
+\item The report covers each ODMAP section.
+\item Data and software are cited, and no exact locations are published.
+\item The limitations are stated with the results.}

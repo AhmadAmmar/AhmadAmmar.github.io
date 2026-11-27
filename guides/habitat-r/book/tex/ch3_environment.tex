@@ -1,0 +1,33 @@
+\chapter{Environmental predictors}
+\goal{Download climate and elevation layers, crop them to the study area, and select predictors that are not strongly
+correlated.}
+
+\section{Concepts}
+\begin{description}
+\item[WorldClim 2.1] Interpolated climate for 1970--2000. Its 19 \emph{bioclimatic variables} summarise temperature and
+precipitation, their seasonality and their extremes; \texttt{geodata::worldclim\_global()} downloads them.
+\item[Resolution] The cell size. WorldClim is available at 30 arc-seconds and at 2.5, 5 and 10 arc-minutes; 10
+arc-minutes is about 18~km at this latitude, matching the precision of the records (Chapter~2).
+\item[Collinearity] Strong correlation between predictors. A model cannot separate the effects of correlated
+variables, and their estimated responses become unstable.
+\end{description}
+
+\section{Download and crop}
+\lstinputlisting[language=R, firstline=9, lastline=17, firstnumber=9]{../../R/02_environment.R}
+\shot{r3_script}{\field{R/02\_environment.R}: download of the bioclimatic variables and elevation, cropped to the study area.\label{fig:r3_script}}{\linewidth}
+\texttt{geodata} stores the files in \field{data/raw/worldclim} and reuses them on later runs. The bioclimatic set and
+elevation at 10 arc-minutes occupy 53~MB on disk; the elevation download itself is 1.3~MB.
+
+\section{Selecting predictors}
+Six candidates have a direct interpretation for large carnivores of high mountains: annual mean temperature (bio1),
+temperature seasonality (bio4), mean temperature of the warmest quarter (bio10), annual precipitation (bio12),
+precipitation seasonality (bio15), and elevation. Their Pearson correlations over the study area are in
+Fig.~\ref{fig:r3_cor}.
+\shot{r3_correlation}{Correlation matrix of the six candidates.\label{fig:r3_cor}}{\linewidth}
+Elevation and bio10 are almost perfectly correlated with bio1 ($|r| \geq 0.98$): in these mountains temperature is
+set by altitude. bio4 is correlated with bio12 ($r = -0.74$). Keeping one of each pair with $|r| > 0.7$ leaves
+\textbf{bio1, bio12 and bio15}. Three predictors also suit the small samples: a common guide is at least ten records
+per predictor.
+\shot{r3_plot}{The three selected predictors in the zoomed Plots pane.\label{fig:r3_plot}}{\linewidth}
+
+\checkbox{\field{data/work/predictors.tif} has three layers named bio1, bio12 and bio15.}

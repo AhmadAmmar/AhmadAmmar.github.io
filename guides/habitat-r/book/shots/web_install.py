@@ -15,5 +15,5 @@ with Browser(PROFILE) as b:
     b.go("https://cloud.r-project.org/bin/windows/Rtools/", wait=4)
     b.mark("a:has-text('RTools 4.5')"); b.shot(FIG + "web_rtools.png")
     b.go("https://posit.co/download/rstudio-desktop/", wait=8); b.dismiss()
-    b.mark("a:has-text('DOWNLOAD RSTUDIO DESKTOP FOR WINDOWS')"); b.shot(FIG + "web_rstudio.png")
-    print("RStudio button:", b.page.locator("a:has-text('RSTUDIO')").all_inner_texts()[:4])
+    print("url:", b.page.url)
+    b.mark("a:has-text('Download RStudio')"); b.shot(FIG + "web_rstudio.png")

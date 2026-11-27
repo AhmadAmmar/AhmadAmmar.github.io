@@ -30,13 +30,40 @@ local(envir = .shots, {
   run <- function(steps, i = 1) {
     if (i > length(steps)) { message("shots done: ", length(steps)); return(invisible()) }
     s <- steps[[i]]
+    # Pane layout for the purpose of the step (taught in chapter 1):
+    #   code    -> editor zoomed (Ctrl+Shift+1), whole lines visible
+    #   console -> console zoomed (Ctrl+Shift+2), wide tables visible
+    #   plot    -> Plots pane zoomed (Ctrl+Shift+6)
+    #   output  -> all four panes (Ctrl+Shift+0), the default
+    lay <- if (is.null(s$layout)) "output" else s$layout
+    cmd <- c(code = "layoutZoomSource", console = "layoutZoomConsole",
+             plot = "layoutZoomPlots", output = "layoutEndZoom")[[lay]]
+    rstudioapi::executeCommand("layoutEndZoom", quiet = TRUE)
+    if (lay != "output") rstudioapi::executeCommand(cmd, quiet = TRUE)
+    Sys.sleep(1.2)   # R reads the console width when it prints; let the resized pane report its width first
     if (isTRUE(s$clear)) rstudioapi::executeCommand("consoleClear")
     if (!is.null(s$file)) show_lines(s$file, s$lines[1], s$lines[2])
-    if (!is.null(s$code)) rstudioapi::sendToConsole(s$code, execute = TRUE, focus = FALSE, echo = TRUE)
-    later::later(function() {
-      if (isTRUE(s$plot)) rstudioapi::executeCommand("activatePlots")
-      if (isTRUE(s$env)) rstudioapi::executeCommand("activateEnvironment")
-      later::later(function() { capture(s$name); run(steps, i + 1) }, delay = 1.5)
-    }, delay = if (is.null(s$wait)) 1 else s$wait)
+    # Some packages (ENMeval) run the event loop during long computations, so "R is idle" is not a reliable signal:
+    # the step's code sets a flag when it ends, and the capture waits for the flag.
+    assign("done", FALSE, envir = .shots)
+    if (!is.null(s$code)) {
+      n <- length(parse(text = s$code)); k <- 0
+      # A task callback runs after each completed top-level expression, never during one.
+      id <- addTaskCallback(function(...) {
+        k <<- k + 1
+        if (k >= n) { assign("done", TRUE, envir = .GlobalEnv$.shots); return(FALSE) }   # FALSE removes it
+        TRUE
+      })
+      rstudioapi::sendToConsole(s$code, execute = TRUE, focus = FALSE, echo = TRUE)
+    } else assign("done", TRUE, envir = .shots)
+    wait_done <- function() {
+      if (!isTRUE(get("done", envir = .shots))) return(later::later(wait_done, 1))
+      later::later(function() {
+        if (isTRUE(s$plot)) rstudioapi::executeCommand("activatePlots")
+        if (isTRUE(s$env)) rstudioapi::executeCommand("activateEnvironment")
+        later::later(function() { capture(s$name); run(steps, i + 1) }, delay = 1.5)
+      }, delay = if (is.null(s$wait)) 1 else min(s$wait, 3))
+    }
+    later::later(wait_done, 1)
   }
 })

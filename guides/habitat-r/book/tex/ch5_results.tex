@@ -1,0 +1,62 @@
+\chapter{Results: suitable area, overlap and responses}
+\goal{Compute the suitable area of each species and by country, measure the overlap of the two species, and read the
+response curves.}
+
+\section{Suitability maps}
+\shot{r5_suitability}{Predicted suitability of the snow leopard (cloglog), in the zoomed Plots pane.\label{fig:r5_suit}}{\linewidth}
+Both species are predicted along the main ranges of the Hindu Kush, Karakoram and western Himalaya
+(Fig.~\ref{fig:fig2}); suitability falls to near zero on the plains of the Indus and in the arid west.
+\shot{fig2_suitability}{Predicted suitability (cloglog) of the two species, 10 arc-minute resolution.\label{fig:fig2}}{\linewidth}
+
+\section{Suitable area}
+Converting suitability to suitable/unsuitable at each species' threshold, and summing the cell areas (which vary with
+latitude, \texttt{cellSize()}), gives:
+\begin{table}[h]\centering
+\begin{tabular}{lrr}\toprule
+ & Area (km\textsuperscript{2}) & Share of study area (\%)\\\midrule
+Study area & 1,388,343 & 100.0 \\
+Suitable: snow leopard & 400,616 & 28.9 \\
+Suitable: Himalayan brown bear & 407,113 & 29.3 \\
+Suitable for both & 369,694 & 26.6 \\\bottomrule
+\end{tabular}
+\caption{Suitable area at the 10th-percentile training-presence threshold.}\label{tab:area}
+\end{table}
+\begin{table}[h]\centering\small
+\begin{tabular}{lrr}\toprule
+Country (Natural Earth, de facto boundaries) & Snow leopard (km\textsuperscript{2}) & Brown bear (km\textsuperscript{2})\\\midrule
+India & 109,108 & 124,250 \\
+Pakistan & 108,933 & 113,754 \\
+China & 70,388 & 67,597 \\
+Afghanistan & 63,341 & 51,517 \\
+Tajikistan & 47,759 & 46,948 \\
+Siachen Glacier (disputed) & 280 & 2,240 \\
+Uzbekistan & 808 & 808 \\\bottomrule
+\end{tabular}
+\caption{Suitable area by country, within the study area only.}\label{tab:country}
+\end{table}
+\shot{r5_tables}{The area tables in the zoomed Console.\label{fig:r5_tables}}{\linewidth}
+
+\section{Overlap of the two species}
+Schoener's $D$ compares the two continuous predictions after each is scaled to sum to 1; $D = 0$ means no overlap and
+$D = 1$ identical predictions. Here $D = 0.87$, and 92\% of the snow leopard's suitable area is also suitable for the
+brown bear (Fig.~\ref{fig:fig3}). Areas suitable for the snow leopard alone lie mainly in the Hindu Kush and in the north-east of the study area;
+areas suitable for the bear alone lie mainly along the south-eastern edge of the ranges.
+\shot{fig3_overlap}{Suitable habitat of the two species and their overlap.\label{fig:fig3}}{0.85\linewidth}
+
+\paragraph{Interpretation.} The overlap is high because climate is the only information the models have, and both
+species live in the same mountain climates. The species differ in diet, altitude and terrain use: the snow leopard
+hunts on steep, rocky slopes above the tree line, and the brown bear uses alpine meadows and depends on plant food.
+Distinguishing them would need predictors such as terrain ruggedness, land cover and prey distribution, at a finer
+resolution than the obscured records allow.
+
+\section{Response curves}
+Each curve shows the predicted suitability as one predictor varies and the others stay at their median
+(Fig.~\ref{fig:fig4}). Suitability of both species decreases with precipitation seasonality: both favour climates
+where precipitation is spread through the year. The snow leopard shows an optimum near 0°C annual mean temperature; the
+brown bear's suitability decreases steadily with temperature. Annual precipitation has no effect in either model
+(flat lines): the regularisation removed it.
+\shot{fig4_response_curves}{Response curves of the selected models.\label{fig:fig4}}{\linewidth}
+
+\section{Records, generalised}
+Fig.~\ref{fig:fig1} shows the thinned records as counts per 1° cell, the form in which they may be published.
+\shot{fig1_records_generalised}{Thinned records per 1° cell. Exact locations are withheld.\label{fig:fig1}}{\linewidth}

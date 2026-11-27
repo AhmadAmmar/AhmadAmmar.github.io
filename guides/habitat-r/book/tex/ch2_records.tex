@@ -1,0 +1,79 @@
+\chapter{Species records from GBIF}
+\goal{Download the records of both species for the study area, inspect their sources and precision, remove unreliable
+records, and reduce sampling bias by thinning.}
+
+\section{Concepts}
+\begin{description}
+\item[GBIF] The Global Biodiversity Information Facility, an international network that publishes species
+occurrence records from museums, surveys and citizen-science platforms. \texttt{rgbif} queries it from R; searching
+and downloading up to 100,000 records with \texttt{occ\_search()} needs no account. (A citable download with a DOI,
+through \texttt{occ\_download()}, requires a free GBIF account.)
+\item[Taxon key] GBIF's identifier for a name in its taxonomic backbone, returned by \texttt{name\_backbone()}.
+\item[Coordinate uncertainty] The radius, in metres, within which the true location lies.
+\item[Thinning] Removing records that are close to each other, so that heavily visited places do not dominate the
+model.
+\end{description}
+
+\section{The script}
+Open \field{R/01\_occurrences.R}. Its first lines load the packages and define the study area and the species
+(Fig.~\ref{fig:r2_script}).
+\lstinputlisting[language=R, firstline=10, lastline=19, firstnumber=10]{../../R/01_occurrences.R}
+\shot{r2_script}{\field{R/01\_occurrences.R} in the zoomed editor: packages, study area and species.\label{fig:r2_script}}{\linewidth}
+
+Run the four \texttt{library()} lines: place the cursor on a line and press \menu{Ctrl + Enter}, or select several lines
+first (Fig.~\ref{fig:r2_lib}). Warnings that a package ``was built under R version 4.5.3'' mean the package was
+compiled with a slightly newer R; they can be ignored unless an error follows.
+\shot{r2_libraries}{The packages loaded in the Console.\label{fig:r2_lib}}{\linewidth}
+
+\section{Taxonomic names}
+\begin{lstlisting}[language=R]
+name_backbone("Panthera uncia")[, c("usageKey", "scientificName", "rank")]
+name_backbone("Ursus arctos isabellinus")[, c("usageKey", "scientificName", "rank")]
+\end{lstlisting}
+GBIF recognises \emph{Panthera uncia} (Schreber, 1775) as a species and \emph{Ursus arctos isabellinus} Horsfield,
+1826, the Himalayan brown bear, as a subspecies (Fig.~\ref{fig:r2_backbone}). Few records are identified to
+subspecies, so the script queries \emph{Ursus arctos} within the study area, which in this region corresponds to the
+Himalayan subspecies; the range of the Tibetan brown bear lies mainly east of the study area.
+\shot{r2_backbone}{Taxon keys and names returned by \texttt{name\_backbone()}.\label{fig:r2_backbone}}{\linewidth}
+
+\section{Download}
+The function \texttt{get\_gbif()} requests records with coordinates and without geospatial issues inside the study area:
+\lstinputlisting[language=R, firstline=21, lastline=34, firstnumber=21]{../../R/01_occurrences.R}
+\shot{r2_download_code}{The download section of the script.\label{fig:r2_dl}}{\linewidth}
+For the snow leopard the query returned 107 records with 144 columns (Fig.~\ref{fig:r2_search}); 97 come from
+iNaturalist research-grade observations, the others from museum collections.
+\shot{r2_search}{The downloaded table \texttt{sl} in the Environment pane: 107 records, 144 variables.\label{fig:r2_search}}{\linewidth}
+
+\section{Precision of the records}
+\begin{lstlisting}[language=R]
+hist(sl$coordinateUncertaintyInMeters / 1000, breaks = 30,
+     main = "Snow leopard records",
+     xlab = "Coordinate uncertainty (km)")
+\end{lstlisting}
+Most snow leopard records have an uncertainty of about 29~km (Fig.~\ref{fig:r2_unc}). iNaturalist deliberately
+obscures the location of threatened species: the published point lies at random within a cell of 0.2°. This protects
+the animals and determines the method: a model at a resolution finer than the records' uncertainty would relate
+species to environments where they were not observed. This analysis therefore keeps records with an uncertainty of up
+to 30~km and works on a grid of about 18~km.
+\shot{r2_uncertainty}{Coordinate uncertainty of the snow leopard records, in the zoomed Plots pane.\label{fig:r2_unc}}{\linewidth}
+
+\section{Cleaning and thinning}
+\lstinputlisting[language=R, firstline=46, lastline=72, firstnumber=46]{../../R/01_occurrences.R}
+\shot{r2_clean_code}{The cleaning function.\label{fig:r2_clean_code}}{\linewidth}
+The filters remove records without coordinates, before 1990, with an uncertainty above 30~km, or of unsuitable types
+(for example fossils). \texttt{clean\_coordinates()} then flags records at country centroids and capitals, at
+biodiversity institutions, at 0°/0°, with identical latitude and longitude, and duplicates. Thinning keeps one record
+per cell of about 20~km. Table~\ref{tab:cleaning} and Fig.~\ref{fig:r2_clean} give the counts.
+\begin{table}[h]\centering
+\begin{tabular}{lrrrr}\toprule
+Species & Downloaded & After filters & After CoordinateCleaner & After thinning\\\midrule
+Snow leopard & 107 & 60 & 58 & 25 \\
+Brown bear & 70 & 64 & 64 & 22 \\\bottomrule
+\end{tabular}
+\caption{Records at each step (GBIF query of 27 November 2026).}\label{tab:cleaning}
+\end{table}
+\shot{r2_clean}{The cleaning summary in the zoomed Console.\label{fig:r2_clean}}{\linewidth}
+
+\checkbox{\field{data/work} contains \field{occ\_snow\_leopard\_clean.csv} with 25 rows and
+\field{occ\_brown\_bear\_clean.csv} with 22 rows. GBIF changes daily; small differences in later downloads are
+expected.}

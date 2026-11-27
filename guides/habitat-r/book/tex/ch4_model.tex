@@ -1,0 +1,52 @@
+\chapter{Fitting and evaluating the models}
+\goal{Fit Maxent models with several settings, evaluate them on held-out records, choose one, and state the
+uncertainty of the choice.}
+
+\section{Concepts}
+\begin{description}
+\item[Maxent] A method that estimates suitability by comparing the environment at the records with the environment of
+the whole area (the \emph{background}). \texttt{maxnet} is its R implementation.
+\item[Feature classes] The shapes the response to a predictor may take: linear (L), quadratic (LQ, allowing an
+optimum), and more complex classes not used here.
+\item[Regularisation multiplier (rm)] A penalty on complexity; higher values give smoother models.
+\item[Jackknife evaluation] Each record is left out in turn, the model is fitted to the others, and the left-out
+record is predicted. Suitable for fewer than about 25 records.
+\item[AUC] Area under the receiver operating characteristic curve: the probability that a record receives a higher
+value than a random background cell (0.5 = random, 1 = perfect).
+\item[Omission rate] The share of held-out records that fall below the threshold of 10\% training omission; ideally
+near 0.10.
+\item[AICc] Akaike's information criterion corrected for small samples; lower is better, and differences under 2 mean
+the models are similarly supported.
+\end{description}
+
+\section{The model loop}
+\lstinputlisting[language=R, firstline=22, lastline=56, firstnumber=22]{../../R/03_model.R}
+\shot{r4_code}{The loop over species in \field{R/03\_model.R}.\label{fig:r4_code}}{\linewidth}
+For each species, \texttt{ENMevaluate()} fits eight models (two feature classes $\times$ four regularisation
+multipliers) and evaluates each by jackknife. The model with the lowest AICc is kept; its predictions are written as a
+raster of suitability from 0 to 1 (the cloglog output), and the suitability exceeded by 90\% of the records is stored as
+the threshold for a suitable/unsuitable map.
+
+\section{Results}
+\shot{r4_model}{Evaluation of the eight snow leopard models.\label{fig:r4_model}}{\linewidth}
+\begin{table}[h]\centering
+\begin{tabular}{lrlrrrr}\toprule
+Species & Records & Selected model & AUC train & AUC validation & Omission (10\%) & Coefficients\\\midrule
+Snow leopard & 25 & LQ, rm 2 & 0.871 & 0.856 & 0.17 & 3 \\
+Brown bear & 22 & L, rm 1 & 0.860 & 0.847 & 0.11 & 2 \\\bottomrule
+\end{tabular}
+\caption{Selected models (lowest AICc).}\label{tab:models}
+\end{table}
+\shot{r4_results}{The selected model of each species.\label{fig:r4_results}}{\linewidth}
+
+\paragraph{Interpretation.} Validation AUC of 0.85--0.86 indicates that both models rank held-out records above most
+background cells. The snow leopard omission rate (0.17) exceeds the expected 0.10, indicating some overfitting or
+records in climates the model rates low. For the snow leopard, five of the eight models lie within 2 AICc units of the
+best (ΔAICc 0.25 to 1.98): the data do not strongly support one setting over the others. The predictions of these
+models should be compared before conclusions depend on the choice.
+
+\paragraph{Note.} \texttt{ENMeval} reports that the Continuous Boyce Index requires the package \texttt{ecospat}; install
+it to obtain this additional evaluation measure.
+
+\checkbox{\field{outputs/tables/model\_selection.csv} has 16 rows (8 per species), and \field{data/work} contains
+\field{suitability\_snow\_leopard.tif} and \field{suitability\_brown\_bear.tif}.}

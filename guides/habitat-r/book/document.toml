@@ -1,0 +1,13 @@
+name = "habitat_r"
+title = "Habitat suitability for the snow leopard and the Himalayan brown bear"
+subtitle = "Species distribution modelling in R and RStudio, from installation to publication figures"
+author = "Ahmad Ammar"
+layouts = ["manual"]
+engine = "xelatex"
+source = "tex"
+figures = "figs"
+defines = ["preamble"]
+chapters = ["ch_intro", "ch1_setup", "ch2_records", "ch3_environment", "ch4_model", "ch5_results", "ch6_publish"]
+[web]
+site_name = "Habitat suitability in R"
+intro = "A from-scratch guide to species distribution modelling with R, RStudio, GBIF, WorldClim and Maxent."
