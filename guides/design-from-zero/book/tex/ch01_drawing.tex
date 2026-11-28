@@ -1,0 +1,154 @@
+\chapter{Part 1: Engineering drawing basics}
+\label{ch:drawing}
+\goal{Describe a solid object by orthographic views, a section, dimensions and an isometric view, and produce each of
+them in Blender for three parts: a block, a stepped block and an L-bracket.}
+
+\paragraph{Prerequisites.} Part~0. A new Blender file (\menu{File > New > General}).
+
+\section{Concepts}
+\begin{description}
+\item[Line types] Engineering drawings use visible lines (continuous, thick) for edges that can be seen, hidden lines
+(dashed, thin) for edges behind the surface, and centre lines (chain, thin) for axes of symmetry and holes.
+\item[Scale] The ratio of a length on the drawing to the real length. A part drawn at 1:2 is half size; a building
+plan at 1:100 shows 1~m as 10~mm. A three-dimensional model is always built at 1:1; scale applies only when a view
+is printed.
+\item[Orthographic projection] A view in which the lines of sight are parallel and perpendicular to the drawing
+plane, so that lengths parallel to that plane are shown true to size. The principal views are the plan (from
+above), the front elevation and the side elevation.
+\item[Third-angle projection] The arrangement used in the United Kingdom and North America: the plan is placed above
+the front elevation, and the right-side view to the right of it. Blender's quad view places the views in the same
+relative order, top above front.
+\item[Section] A view of the object cut by a plane, with the material removed in front of the plane. Cut surfaces are
+hatched on paper.
+\item[Isometric view] A parallel projection in which the three axes appear at 120° to each other and are equally
+foreshortened. The view direction is tilted 35.26° from the horizontal and turned 45° around the vertical axis.
+\end{description}
+
+\section{Millimetre units}
+Mechanical parts are dimensioned in millimetres. Blender keeps metres internally and displays millimetres.
+\begin{enumerate}
+\item In \menu{Properties > Scene > Units}, set \menu{Length} to \field{Millimeters}. Leave \menu{Unit Scale} at
+\field{1.000000}.
+\item Delete the default objects: hover over the 3D Viewport, press \menu{A} to select all, then \menu{X} and
+\menu{Delete}.
+\end{enumerate}
+
+\section{The block}
+The block is 100~mm long ($X$), 60~mm deep ($Y$) and 40~mm high ($Z$).
+\begin{enumerate}
+\item Choose \menu{Add > Mesh > Cube}. A cube of 2~m side appears at the 3D cursor.
+\item Press \menu{N} to open the sidebar of the 3D Viewport and select its \menu{Item} tab (marker 1 in
+Fig.~\ref{fig:p1_block}).
+\item Under \menu{Dimensions}, type \field{100} in \menu{X}, \field{60} in \menu{Y} and \field{40} in \menu{Z}, pressing
+\menu{Enter} after each. Blender reads the values in the scene unit, millimetres.
+\item Choose \menu{Object > Apply > Scale} (\menu{Ctrl + A}). The scale returns to 1.000 while the dimensions stay at
+100, 60 and 40~mm; later tools then measure the mesh at its true size.
+\item In the \menu{Location} fields, enter \field{50}, \field{30} and \field{20}, so that one corner sits at the
+origin.
+\item Rename the object: double-click \emph{Cube} in the Outliner and type \field{Block}.
+\end{enumerate}
+\shot{p1_block}{The block: (1) the \menu{Item} tab of the sidebar, with \menu{Dimensions} 100~mm $\times$ 60~mm
+$\times$ 40~mm and scale 1.000; (2) the 3D Viewport.\label{fig:p1_block}}{\linewidth}
+
+\section{Orthographic views}
+\begin{enumerate}
+\item With the mouse over the 3D Viewport, choose \menu{View > Area > Toggle Quad View} (\menu{Ctrl + Alt + Q}).
+The viewport divides into four views (Fig.~\ref{fig:p1_quad_block}).
+\item The views are: (1) \emph{Top}, the plan; (2) a perspective view that you can orbit; (3) \emph{Front}, the front
+elevation; (4) \emph{Right}, the side elevation.
+\item Hover over each orthographic view and press \menu{Numpad .} to zoom on the block. The plan shows 100~mm by
+60~mm, the front elevation 100~mm by 40~mm and the side elevation 60~mm by 40~mm.
+\end{enumerate}
+\shot{p1_quad_block}{The block in quad view: (1) top view (plan); (2) user perspective; (3) front elevation; (4)
+right-side elevation.\label{fig:p1_quad_block}}{\linewidth}
+
+\section{The stepped block}
+The stepped block has the same overall size as the block, with a step 50~mm long and 20~mm high removed from the
+upper right corner.
+\begin{enumerate}
+\item Add a cube, set its dimensions to 100, 60 and 20~mm, apply the scale and set its location to 50, 30 and
+10~mm. This is the lower half.
+\item Add a second cube, set its dimensions to 50, 60 and 20~mm, apply the scale and set its location to 25, 30 and
+30~mm. This is the upper half, over the left end.
+\item Select both cubes (click one, then \menu{Shift}-click the other) and choose \menu{Object > Join}
+(\menu{Ctrl + J}). Rename the result \field{Stepped block}.
+\item Compare the views (Fig.~\ref{fig:p1_quad_step}). The front elevation shows the step profile; the plan shows a
+line across the top face at $X = 50$~mm, where the two levels meet; the side elevation shows a single rectangle,
+because the step is not visible from the right. On paper, the hidden step edge would appear as a dashed line in the
+side elevation.
+\end{enumerate}
+\shot{p1_quad_step}{The stepped block: (1) plan; (2) perspective; (3) front elevation showing the step profile; (4)
+right-side elevation.\label{fig:p1_quad_step}}{\linewidth}
+
+\section{The L-bracket}
+The L-bracket is a 10~mm thick plate bent at a right angle: a base 80~mm long and an upright 60~mm high, both 40~mm
+deep.
+\begin{enumerate}
+\item Delete the stepped block (or hide it with the eye icon in the Outliner).
+\item Add a cube with dimensions 80, 40 and 10~mm at location 40, 20 and 5~mm (the base).
+\item Add a cube with dimensions 10, 40 and 60~mm at location 5, 20 and 30~mm (the upright).
+\item Join the two cubes and rename the result \field{L-bracket}. The front elevation shows the L profile
+(Fig.~\ref{fig:p1_quad_bracket}).
+\end{enumerate}
+\shot{p1_quad_bracket}{The L-bracket: (1) plan; (2) perspective; (3) front elevation with the L profile; (4)
+right-side elevation.\label{fig:p1_quad_bracket}}{\linewidth}
+
+\section{Dimensions}
+Blender can display the length of each selected edge in the viewport. This gives the dimensions for a drawing.
+\begin{enumerate}
+\item Press \menu{Ctrl + Alt + Q} to return to a single view, and press \menu{Numpad 1} for the front view.
+\item Select the L-bracket and press \menu{Tab} to enter Edit Mode. The mode selector shows \emph{Edit Mode} (marker 1
+in Fig.~\ref{fig:p1_dims}).
+\item Press \menu{A} to select every vertex.
+\item Open the \menu{Overlays} menu (the arrow beside the two overlapping circles in the viewport header) and, under
+\menu{Measurement}, tick \menu{Edge Length}. Each selected edge is labelled with its length (marker 2).
+\item Read the labels: 80~mm and 70~mm along the base, 60~mm and 50~mm on the upright, 10~mm for each thickness.
+\item Press \menu{Tab} to return to Object Mode.
+\end{enumerate}
+\shot{p1_dims}{Edge lengths of the L-bracket in front view: (1) the mode selector in Edit Mode; (2) the edge labels,
+in millimetres.\label{fig:p1_dims}}{\linewidth}
+
+\section{Section}
+A Boolean modifier subtracts one object from another without changing either mesh, so the section can be removed
+later.
+\begin{enumerate}
+\item Add a cube to act as the cutting volume. Set its dimensions to 120, 40 and 100~mm and its location to 40, 0 and
+30~mm, so that it covers the front half of the bracket ($Y < 20$~mm).
+\item Rename it \field{Section cutter}. In \menu{Properties > Object > Viewport Display}, set \menu{Display As} to
+\field{Wire}.
+\item Select the L-bracket. In the Properties editor open the \emph{Modifiers} tab (the blue spanner, marker 1 in
+Fig.~\ref{fig:p1_section}) and choose \menu{Add Modifier > Generate > Boolean}.
+\item Set the operation to \menu{Difference} and the \menu{Object} to \emph{Section cutter} (marker 2).
+\item Hide the cutter with the eye icon in the Outliner. The bracket is shown cut at $Y = 20$~mm (marker 3); the cut
+face is the section plane.
+\end{enumerate}
+\shot{p1_section}{A section by Boolean modifier: (1) the Modifiers tab; (2) the Boolean modifier with
+\menu{Difference} and the cutter object; (3) the sectioned L-bracket.\label{fig:p1_section}}{\linewidth}
+
+\section{Isometric view}
+\begin{enumerate}
+\item Remove the section: in the modifier header click the \menu{X} on the Boolean modifier.
+\item Press \menu{Numpad 1} (front, orthographic).
+\item Press \menu{Numpad 4} three times. Each press turns the view 15°, so the view is turned 45°.
+\item Press \menu{Numpad 8} twice to tilt the view 30° downward. A true isometric tilt is 35.26°; the 30° view differs
+little and is adequate for sketches. The step size is set in \menu{Edit > Preferences > Navigation > Orbit \& Pan >
+Rotation Angle}. Fig.~\ref{fig:p1_iso} uses the exact angle.
+\item The view name reads \emph{User Orthographic} (marker 1 in Fig.~\ref{fig:p1_iso}). The three edges of the
+bracket meet at 120°.
+\end{enumerate}
+\shot{p1_iso}{The L-bracket in isometric view: (1) the view name, \emph{User Orthographic}.\label{fig:p1_iso}}{\linewidth}
+
+\section{Saving}
+Save the file as \field{part1\_drawing.blend} in the course folder.
+
+\checklist{
+\item The block measures 100 $\times$ 60 $\times$ 40~mm with scale 1.000.
+\item Quad view shows plan, front and side elevations in third-angle order.
+\item The edge labels of the L-bracket read 80, 70, 60, 50 and 10~mm.
+\item The Boolean section cuts the bracket at $Y = 20$~mm and can be removed without damage to the mesh.
+\item The isometric view shows the three axes at 120° to each other.
+}
+
+\paragraph{Exercise.} Draw by hand, on squared paper at 1:1, the plan, front and right-side elevations of the
+stepped block, with the hidden step edge as a dashed line and the overall dimensions. Compare with
+Fig.~\ref{fig:p1_quad_step}.

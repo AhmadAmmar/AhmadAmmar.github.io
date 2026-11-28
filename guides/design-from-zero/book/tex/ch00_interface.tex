@@ -1,0 +1,129 @@
+\chapter{Part 0: The Blender interface}
+\label{ch:interface}
+\goal{Install Blender, name the parts of its window, set the light theme, move the view, set metric units, and save
+a file.}
+
+\paragraph{Prerequisites.} A Windows computer with an internet connection. A three-button mouse is recommended; the
+middle button (the wheel) controls the view.
+
+\section{Concepts}
+\begin{description}
+\item[Editor] A rectangular part of the window with one purpose, such as the 3D Viewport or the Outliner. Every
+editor has a header (a row of menus) and one or more regions.
+\item[Object] An item in the scene: a mesh, a camera or a light. Each object has a location, a rotation and a scale.
+\item[Mesh] The geometry of an object, made of vertices (points), edges (lines between two vertices) and faces
+(surfaces bounded by edges).
+\item[Scene unit] The unit Blender uses to display lengths. One Blender unit is one metre when the unit system is
+\emph{Metric} and the unit scale is 1.0.
+\end{description}
+
+\section{Installation}
+\begin{enumerate}
+\item Open \url{https://www.blender.org/download/} and download the Windows installer for Blender 5.3
+(\field{.msi}).
+\item Run the installer with the default options. Blender is installed in
+\field{C:\textbackslash Program Files\textbackslash Blender Foundation\textbackslash Blender 5.3}.
+\item Start \emph{Blender 5.3} from the Start menu. A splash screen appears; click outside it to close it. The
+default scene contains a cube, a camera and a light.
+\end{enumerate}
+
+\section{The parts of the window}
+The \emph{Layout} workspace opens with the areas in Fig.~\ref{fig:p0_tour}. Later steps refer to them by these names.
+\begin{enumerate}
+\item The \textbf{top bar}: the main menus (\menu{File}, \menu{Edit}, \menu{Render}, \menu{Window}, \menu{Help}) and
+the workspace tabs (\menu{Layout}, \menu{Modeling}, \menu{Shading} and others).
+\item The \textbf{toolbar}: the tools of the current mode, such as \emph{Select}, \emph{Move}, \emph{Rotate},
+\emph{Scale} and \emph{Measure}.
+\item The \textbf{3D Viewport header}: the mode selector (\menu{Object Mode}), the \menu{View}, \menu{Select},
+\menu{Add} and \menu{Object} menus, snapping and display settings.
+\item The \textbf{3D Viewport}: the scene seen through a virtual camera that you move.
+\item The \textbf{Outliner}: a list of every object in the scene, grouped in collections.
+\item The \textbf{Properties} editor: settings of the active object and of the scene, arranged in tabs on its left
+edge.
+\item The \textbf{Timeline}, used for animation. This book does not use it.
+\end{enumerate}
+\shot{p0_tour}{The Blender 5.3 window with the default scene: (1) top bar; (2) toolbar; (3) 3D Viewport header;
+(4) 3D Viewport; (5) Outliner; (6) Properties editor; (7) Timeline.\label{fig:p0_tour}}{\linewidth}
+
+\section{The light theme}
+The screenshots in this book use the \emph{Blender Light} theme, which prints and projects more legibly than the
+default dark theme.
+\begin{enumerate}
+\item Open \menu{Edit > Preferences}. The Preferences window opens.
+\item Select the \menu{Themes} page in the list on the left (marker 1 in Fig.~\ref{fig:p0_theme}).
+\item Open the preset list at the top of the page (marker 2) and choose \menu{Blender Light}. The change takes effect
+immediately.
+\item Preferences are saved automatically when the window is closed, unless \menu{Auto-Save Preferences} in the
+menu at the bottom left has been switched off.
+\end{enumerate}
+\shot{p0_theme}{The Preferences, shown here in the main editor area: (1) the list of pages, with \menu{Themes}
+selected; (2) the theme preset, set to \emph{Blender Light}.\label{fig:p0_theme}}{\linewidth}
+
+\section{Navigating the 3D Viewport}
+Navigation moves the view, not the objects. The scene is unchanged by any step in this section.
+\begin{enumerate}
+\item Hold the middle mouse button and drag in the 3D Viewport to orbit (rotate the view around its centre).
+\item Hold \menu{Shift} and the middle mouse button and drag to pan (move the view sideways).
+\item Turn the mouse wheel to zoom.
+\item Without a middle mouse button, drag the navigation gizmo at the top right of the viewport (marker 1 in
+Fig.~\ref{fig:p0_nav}): drag the axis ball to orbit, the magnifier to zoom and the hand to pan (marker 2).
+\item Press \menu{Home} to fit every object into the view, or \menu{Numpad .} to centre the selected object.
+\end{enumerate}
+\shot{p0_nav}{Navigation controls: (1) the axis gizmo, which orbits the view and switches to an axis view when an
+axis is clicked; (2) the zoom, pan, camera and projection buttons.\label{fig:p0_nav}}{\linewidth}
+
+\subsection{Standard views}
+Technical drawing uses views along the coordinate axes (Part~1). Blender assigns them to numeric-keypad keys:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Key & View & Looks along \\
+\midrule
+\menu{Numpad 1} & Front & $+Y$ \\
+\menu{Numpad 3} & Right & $-X$ \\
+\menu{Numpad 7} & Top & $-Z$ \\
+\menu{Ctrl + Numpad 1, 3, 7} & Back, left, bottom & opposite directions \\
+\menu{Numpad 5} & Toggles perspective and orthographic projection & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[resume]
+\item Press \menu{Numpad 1}. The view text at the top left changes to \emph{Front Orthographic} (marker 1 in
+Fig.~\ref{fig:p0_front}); the cube appears as a square. The same views are available by clicking the coloured
+circles of the axis gizmo (marker 2).
+\end{enumerate}
+\shot{p0_front}{The front view: (1) the view name, \emph{Orthographic}, and the active collection and object;
+(2) the axis gizmo, with $-Y$ towards the viewer.\label{fig:p0_front}}{\linewidth}
+
+\section{Units}
+A new file uses metric units with lengths in metres. Check this before modelling, because a model built in the wrong
+unit is the wrong size in every exported file.
+\begin{enumerate}
+\item In the Properties editor, click the \emph{Scene} tab (the cone and spheres icon) in the column of tabs
+(marker 1 in Fig.~\ref{fig:p0_units}).
+\item Expand the \menu{Units} panel (marker 2).
+\item Set \menu{Unit System} to \field{Metric}, \menu{Unit Scale} to \field{1.000000} and \menu{Length} to
+\field{Meters}.
+\end{enumerate}
+\shot{p0_units}{Scene properties: (1) the tab column, with the \emph{Scene} tab selected; (2) the Scene panels,
+including \menu{Units}.\label{fig:p0_units}}{\linewidth}
+
+\section{Saving}
+\begin{enumerate}
+\item Create a folder for the course, for example \field{Documents\textbackslash design-from-zero}.
+\item Choose \menu{File > Save As} (\menu{Shift + Ctrl + S}). The File Browser opens.
+\item Go to the course folder, type \field{part0\_interface.blend} in the file-name box and click \menu{Save As}.
+\item The file name appears in the Windows title bar above the top bar (the figures show the Blender window without
+the operating-system frame). The \menu{File} menu (marker 1 in Fig.~\ref{fig:p0_save}) also lists the file under
+\menu{Open Recent}. After later changes,
+\menu{Ctrl + S} saves to the same file. Blender keeps the previous version as \field{part0\_interface.blend1}.
+\end{enumerate}
+\shot{p0_save}{After saving: (1) the \menu{File} menu; (2) the top bar.\label{fig:p0_save}}{\linewidth}
+
+\checklist{
+\item The window uses the \emph{Blender Light} theme.
+\item \menu{Numpad 1}, \menu{Numpad 3} and \menu{Numpad 7} show the front, right and top views, and \menu{Numpad 5}
+switches the projection.
+\item \menu{Units} shows \emph{Metric}, scale \emph{1.000000}, length \emph{Meters}.
+\item \field{part0\_interface.blend} exists in the course folder.
+}

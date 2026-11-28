@@ -1,0 +1,97 @@
+\chapter{Part 2: Precision modelling}
+\label{ch:precision}
+\goal{Place objects at exact positions with snapping and typed values, measure them, organise them in collections,
+and model a table and a straight staircase to given dimensions.}
+
+\paragraph{Prerequisites.} Parts~0 and~1. A new file (\menu{File > New > General}) with the default objects deleted
+and \menu{Length} set to \field{Meters}.
+
+\section{Concepts}
+\begin{description}
+\item[Snapping] Moving an element so that it lands exactly on a target: a vertex, an edge, a face or the grid.
+\item[Typed transform] A move, rotation or scale given as a number on the keyboard during the operation, for example
+\menu{G}, \menu{Z}, \field{0.71}, \menu{Enter} to move 0.71~m up.
+\item[Collection] A named group of objects in the Outliner. Collections can be hidden, locked or exported together.
+\item[Modifier] A non-destructive operation applied to an object, such as Array (repeat the object at a fixed
+offset) or Boolean (Part~1).
+\end{description}
+
+\section{Snapping}
+\begin{enumerate}
+\item In the 3D Viewport header, click the magnet icon to switch snapping on (marker 1 in Fig.~\ref{fig:p2_snap}).
+\menu{Shift + Tab} does the same.
+\item Open the list beside the magnet and set \menu{Snap Target for individual elements} to \field{Vertex}.
+\item While moving an object with \menu{G}, hold \menu{Ctrl} to invert the snapping state for the duration of the
+move.
+\end{enumerate}
+\shot{p2_snap}{Snapping controls in the 3D Viewport header: (1) the magnet (snapping on) and the snap target
+(\emph{Vertex}).\label{fig:p2_snap}}{\linewidth}
+
+\section{The table}
+The table is 1.20~m long, 0.80~m wide and 0.75~m high, with a 40~mm top and four legs 50~mm square set 50~mm in
+from the edges.
+\begin{enumerate}
+\item In the Outliner, right-click \emph{Scene Collection} and choose \menu{New Collection}. Double-click the new
+collection and name it \field{Table}. Click it to make it active; new objects are added to the active collection.
+\item Add a cube. In the sidebar (\menu{N}), set \menu{Dimensions} to \field{1.2}, \field{0.8}, \field{0.04} and
+apply the scale (\menu{Ctrl + A > Scale}). Set its location to \field{0.6}, \field{0.4}, \field{0.73}. The top
+occupies heights 0.71 to 0.75~m. Rename it \field{Table top}.
+\item Add a cube for the first leg. Set its dimensions to \field{0.05}, \field{0.05}, \field{0.71}, apply the scale
+and set its location to \field{0.075}, \field{0.075}, \field{0.355}. Rename it \field{Leg 1}.
+\item Duplicate the leg with \menu{Shift + D}, then type \menu{X} \field{1.05} \menu{Enter}. The copy moves exactly
+1.05~m along $X$. Rename it \field{Leg 2}.
+\item Select both legs, press \menu{Shift + D}, \menu{Y}, \field{0.65}, \menu{Enter}. Rename the copies \field{Leg 3}
+and \field{Leg 4}.
+\item Select the top. The sidebar shows the dimensions 1.2, 0.8 and 0.04~m (marker 1 in Fig.~\ref{fig:p2_table});
+the Outliner lists the five objects in the \emph{Table} collection (marker 2).
+\end{enumerate}
+\shot{p2_table}{The table: (1) the sidebar \menu{Item} tab with the top's location (0.6, 0.4, 0.73~m) and dimensions; (2) the Outliner with the \emph{Table} collection.\label{fig:p2_table}}{\linewidth}
+
+\section{Measuring}
+Two methods give lengths in the viewport.
+\begin{enumerate}
+\item \textbf{Edge lengths}. Select the table top, press \menu{Tab} for Edit Mode and \menu{A} to select all, and
+tick \menu{Overlays > Measurement > Edge Length}. In the front view (\menu{Numpad 1}) the top is labelled
+1.2~m and 0.04~m (Fig.~\ref{fig:p2_measure}). Press \menu{Tab} to leave Edit Mode.
+\item \textbf{Measure tool}. Choose the ruler icon at the bottom of the toolbar. Drag from one point to another; with
+\menu{Ctrl} held, the ends snap to vertices. The distance is shown along the ruler. Drag from the middle of the
+ruler to measure an angle. Press \menu{Delete} over a ruler to remove it.
+\end{enumerate}
+\shot{p2_measure}{Edge lengths of the table top in front view: (1) the mode selector in Edit Mode. The legs, 0.71~m
+long, end exactly under the top.\label{fig:p2_measure}}{\linewidth}
+
+\section{The straight staircase}
+A straight flight of 13 risers of 180~mm and goings of 250~mm, 0.90~m wide. These values satisfy the common design
+rule that twice the rise plus the going ($2R + G = 610$~mm) lies between 550 and 700~mm. Check the building
+regulations that apply to a real project.
+\begin{enumerate}
+\item Click the \emph{Table} collection's eye icon to hide it. Create a new collection named \field{Staircase} and
+make it active.
+\item Add a cube with dimensions \field{0.9}, \field{0.25}, \field{0.18}; apply the scale; set its location to
+\field{2.45}, \field{0.125}, \field{0.09}. Rename it \field{Step}.
+\item In \menu{Properties > Modifiers}, choose \menu{Add Modifier > Generate > Array}. Rename the modifier
+\field{Flight}.
+\item Set \menu{Count} to \field{13}. Under \menu{Relative Offset}, set \menu{Factor X} to \field{0},
+\menu{Y} to \field{1} and \menu{Z} to \field{1}. Each copy is placed one step-depth back and one step-height up
+(marker 1 in Fig.~\ref{fig:p2_stair}).
+\item Press \menu{Numpad 3} for the right-side view. The flight rises $13 \times 0.18 = 2.34$~m over a horizontal
+length of $13 \times 0.25 = 3.25$~m. The Outliner shows the \emph{Staircase} collection (marker 2).
+\end{enumerate}
+\shot{p2_stair}{The staircase in side view: (1) the Array modifier \emph{Flight}, count 13, relative offset (0, 1, 1);
+(2) the Outliner with the \emph{Table} collection hidden and the \emph{Staircase} collection.\label{fig:p2_stair}}{\linewidth}
+
+\section{Saving the organised file}
+\begin{enumerate}
+\item Show the \emph{Table} collection again. Both collections are listed in the Outliner (marker 1 in
+Fig.~\ref{fig:p2_final}).
+\item Save the file as \field{part2\_furniture.blend}.
+\end{enumerate}
+\shot{p2_final}{The completed file: (1) the Outliner with the \emph{Table} and \emph{Staircase} collections; (2)
+the top bar.\label{fig:p2_final}}{\linewidth}
+
+\checkbox{The table top's \menu{Dimensions} read 1.2, 0.8 and 0.04~m and its upper face is at 0.75~m. The staircase
+has 13 steps; the top of the last step is at 2.34~m, and the flight is 3.25~m long. Each object belongs to exactly
+one of the two collections.}
+
+\paragraph{Exercise.} Change the Array count to 14 and the step height to 0.1671~m, so that the flight reaches the
+same 2.34~m floor-to-floor height with 14 risers. Compute $2R + G$ and check that it is within 550--700~mm.

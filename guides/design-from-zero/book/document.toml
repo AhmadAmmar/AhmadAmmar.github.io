@@ -1,0 +1,14 @@
+name = "design_from_zero"
+title = "Design from zero"
+subtitle = "Drawing, CAD, BIM and energy modelling with Blender, taught on buildings in Belfast"
+author = "Ahmad Ammar"
+layouts = ["manual"]
+engine = "xelatex"
+source = "tex"
+figures = "figs"
+defines = ["preamble_book"]
+chapters = ["ch_intro", "ch00_interface", "ch01_drawing", "ch02_precision", "ch_plan"]
+
+[web]
+site_name = "Design from zero"
+pdf_name = "Design_from_zero.pdf"
