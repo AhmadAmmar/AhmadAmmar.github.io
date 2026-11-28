@@ -340,7 +340,7 @@ def k_final():
 
 
 SHOTS = [("_warmup", lambda: None, lambda: []), ("p0_tour", s_tour, k_tour), ("p0_theme", s_theme, k_theme), ("p0_nav", s_nav, k_nav),
-         ("p0_front", s_front, k_front), ("p0_units", s_units, k_units), ("p0_save", s_save, k_save),
+         ("p0_front", s_front, k_front), ("p0_units", s_units, k_units), ("p0_save_tb", s_save, k_save),
          ("p1_block", s_block, k_block), ("p1_quad_block", s_quad_block, k_quad),
          ("p1_quad_step", s_quad_step, k_quad), ("p1_quad_bracket", s_quad_bracket, k_quad),
          ("p1_dims", s_dims, k_dims), ("p1_section", s_section, k_section), ("p1_iso", s_iso, k_iso),
@@ -350,9 +350,11 @@ state = {"i": 0, "phase": 0}
 
 
 def tick():
+    global WIN
+    WIN = C.window_manager.windows[0]  # an operator that loads data can replace the window
     i = state["i"]
     if i >= len(SHOTS):
-        json.dump(MARKS, open(os.path.join(RAW, "marks.json"), "w"), indent=1)
+        json.dump(MARKS, open(os.path.join(RAW, "marks_%s.json" % globals().get("RUN", "p012")), "w"), indent=1)
         bpy.ops.wm.quit_blender(); return None
     name, setup, marks = SHOTS[i]
     try:
@@ -364,12 +366,32 @@ def tick():
                 if state["retry"] < 60:
                     return 1.0
                 raise
+            WIN = C.window_manager.windows[0]
             for a in WIN.screen.areas:
                 a.tag_redraw()
             state["phase"] = 1; return 2.0
-        with C.temp_override(window=WIN, screen=WIN.screen):
-            bpy.ops.screen.screenshot(filepath=os.path.join(RAW, name + ".png"))
-        MARKS[name] = {"size": [WIN.width, WIN.height], "boxes": marks()}
+        p = os.path.join(RAW, name + ".png")
+        if name.endswith("_tb"):  # with the Windows title bar: PrintWindow capture from outside Blender
+            import subprocess, struct
+            if "proc" not in state:
+                with C.temp_override(window=WIN, screen=WIN.screen):  # GL content; PrintWindow gives the frame
+                    bpy.ops.screen.screenshot(filepath=p[:-4] + "_inner.png")
+            if "proc" not in state:  # Blender must keep running its event loop while the window is printed
+                state["proc"] = subprocess.Popen([r"C:\Users\Owner\anaconda3\envs\eo\python.exe", "-m",
+                    "research_helpers.wincap", bpy.path.basename(bpy.data.filepath) or "Blender", p],
+                    env=dict(os.environ, PYTHONPATH=r"C:\Users\Owner\dev\research-helpers\src"))
+            if state["proc"].poll() is None:
+                return 0.3
+            del state["proc"]
+            with open(p, "rb") as fh:
+                iw, ih = struct.unpack(">II", fh.read(24)[16:24])
+            ox = (iw - WIN.width) // 2; oy = ih - WIN.height - ox
+            MARKS[name] = {"size": [iw, ih], "boxes": [[b[0] + ox, b[1] + oy, b[2] + ox, b[3] + oy] for b in marks()]
+                           + [[0, 0, iw, oy]], "inner": [ox, oy]}
+        else:
+            with C.temp_override(window=WIN, screen=WIN.screen):
+                bpy.ops.screen.screenshot(filepath=p)
+            MARKS[name] = {"size": [WIN.width, WIN.height], "boxes": marks()}
     except Exception as e:  # keep going; the failure is recorded
         MARKS[name] = {"error": repr(e)}
         print("SHOT FAILED", name, e)
@@ -377,4 +399,87 @@ def tick():
     return 0.5
 
 
-bpy.app.timers.register(tick, first_interval=3.0)
+if not globals().get("NO_TICK"):
+    bpy.app.timers.register(tick, first_interval=3.0)
+
+
+# ---------------- helpers for Parts 3-6 ----------------
+def boxes_mesh(name, boxes, coll=None):
+    """One mesh object from axis-aligned boxes (xmin, ymin, zmin, xmax, ymax, zmax) in metres."""
+    v, f = [], []
+    for x0, y0, z0, x1, y1, z1 in boxes:
+        n = len(v)
+        v += [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+        f += [[n + i for i in q] for q in ([0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7])]
+    me = bpy.data.meshes.new(name); me.from_pydata(v, [], f); me.update()
+    ob = bpy.data.objects.new(name, me); (coll or C.scene.collection).objects.link(ob)
+    return ob
+
+
+def wall(axis, a0, a1, c0, c1, z0, h, openings=()):
+    """Boxes for a straight wall running along axis ('x' or 'y') from a0 to a1, thickness from c0 to c1.
+    openings: (start, end, sill, head) along the run, heights above z0."""
+    out, a = [], a0
+    for s, e, sill, head in sorted(openings):
+        out.append((a, s, 0, h))
+        if sill > 0:
+            out.append((s, e, 0, sill))
+        if head < h:
+            out.append((s, e, head, h))
+        a = e
+    out.append((a, a1, 0, h))
+    res = []
+    for s, e, lo, hi in out:
+        if e - s > 1e-6:
+            res.append((s, c0, z0 + lo, e, c1, z0 + hi) if axis == "x" else (c0, s, z0 + lo, c1, e, z0 + hi))
+    return res
+
+
+def text(body, loc, size=0.25, coll=None, name=None):
+    cu = bpy.data.curves.new(name or body[:20], "FONT"); cu.body = body; cu.size = size
+    ob = bpy.data.objects.new(name or body[:20], cu); ob.location = loc
+    (coll or C.scene.collection).objects.link(ob); return ob
+
+
+def dim(p0, p1, off, z, coll, size=0.22):
+    """Dimension along x or y: a line offset by off, two ticks and the length in mm as text."""
+    (x0, y0), (x1, y1) = p0, p1
+    L = abs(x1 - x0) + abs(y1 - y0); w = 0.015
+    if abs(y1 - y0) < 1e-9:
+        y = y0 + off; b = [(x0, y - w, z, x1, y + w, z + w), (x0 - w, y - .1, z, x0 + w, y + .1, z + w), (x1 - w, y - .1, z, x1 + w, y + .1, z + w)]
+        t = text("%d" % round(L * 1000), ((x0 + x1) / 2 - size, y + 0.08, z), size, coll)
+    else:
+        x = x0 + off; b = [(x - w, y0, z, x + w, y1, z + w), (x - .1, y0 - w, z, x + .1, y0 + w, z + w), (x - .1, y1 - w, z, x + .1, y1 + w, z + w)]
+        t = text("%d" % round(L * 1000), (x - 0.12, (y0 + y1) / 2 - size, z), size, coll); t.rotation_euler = (0, 0, pi / 2)
+    return boxes_mesh("Dimension %d" % round(L * 1000), b, coll), t
+
+
+def plan_camera(name, cx, cy, scale, z=1.2, portrait=True):
+    cam = bpy.data.cameras.new(name); cam.type = "ORTHO"; cam.ortho_scale = scale; cam.clip_start = 0.01; cam.clip_end = 20
+    ob = bpy.data.objects.new(name, cam); ob.location = (cx, cy, z); C.scene.collection.objects.link(ob)
+    C.scene.camera = ob; r = C.scene.render
+    r.resolution_x, r.resolution_y = (2100, 2970) if portrait else (2970, 2100)
+    return ob
+
+
+def drawing_look():
+    """Viewport and Workbench render as a drawing: flat, black solids, white background."""
+    for sh in (view()[1].shading, C.scene.display.shading):
+        sh.light = "FLAT"; sh.color_type = "SINGLE"; sh.single_color = (0.08, 0.08, 0.08)
+        sh.background_type = "VIEWPORT"; sh.background_color = (1, 1, 1)
+    C.scene.render.engine = "BLENDER_WORKBENCH"; C.scene.view_settings.view_transform = "Standard"
+    if C.scene.world is None:
+        C.scene.world = bpy.data.worlds.new("World")
+    C.scene.world.color = (1, 1, 1)
+    select()
+    r3 = view()[2]; r3.view_perspective = "CAMERA"; r3.view_camera_zoom = 18; r3.view_camera_offset = (0, 0)
+
+
+def model_look():
+    sh = view()[1].shading; sh.light = "STUDIO"; sh.color_type = "MATERIAL"; sh.background_type = "THEME"
+
+
+def run(shots, run_name):
+    globals()["SHOTS"] = shots; globals()["RUN"] = run_name
+    C.preferences.view.ui_scale = 1.0
+    bpy.app.timers.register(tick, first_interval=3.0, persistent=True)  # survives operators that load files

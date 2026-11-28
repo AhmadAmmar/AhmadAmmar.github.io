@@ -1,0 +1,81 @@
+\chapter{Part 5: Site and GIS with BlenderGIS}
+\label{ch:site}
+\goal{Import a terrain model and the OpenStreetMap buildings and streets of a Belfast neighbourhood into Blender with
+BlenderGIS, and place the house on a plot.}
+
+\paragraph{Prerequisites.} Part~3 (\field{part3\_house.blend}). The BlenderGIS add-on, installed from its release
+archive with \menu{Edit > Preferences > Add-ons > Install from Disk} and enabled; it adds a \menu{GIS} menu to the 3D
+Viewport header.
+
+\section{Concepts}
+\begin{description}
+\item[Coordinate reference system (CRS)] The definition that relates coordinates to places on the Earth. Latitude
+and longitude (EPSG:4326) are angles; a projected CRS such as Web Mercator (EPSG:3857) or UTM zone 29N
+(EPSG:32629) gives metres. Blender works in metres, so BlenderGIS projects all data into one projected CRS, the
+\emph{scene CRS}.
+\item[Georeferenced scene] A scene whose origin corresponds to a known point in the scene CRS. BlenderGIS sets it
+from the first imported layer and places every later layer relative to it.
+\item[Digital elevation model (DEM)] A raster of ground heights. This part uses the Copernicus GLO-30 model, with a
+30~m grid.
+\item[OpenStreetMap (OSM)] A public map database. Buildings are closed \emph{ways} tagged \texttt{building};
+streets are ways tagged \texttt{highway}.
+\end{description}
+
+\section{Downloading the data}
+The area is the Holyland and Botanic district of south Belfast, around Carmel Street, a street of
+late-Victorian terraces: longitude $-5.9330$ to $-5.9270$, latitude 54.5800 to 54.5840.
+\begin{enumerate}
+\item \textbf{Buildings and streets.} Open \url{https://www.openstreetmap.org}, zoom to Carmel Street, click
+\menu{Export}, then \menu{Manually select a different area}, and draw the box above; or open the address
+\url{https://api.openstreetmap.org/api/0.6/map?bbox=-5.9330,54.5800,-5.9270,54.5840}. Save the file as
+\field{street.osm}. It contained 347 buildings when downloaded on 28 November 2026.
+\item \textbf{Terrain.} The Copernicus DEM tile for this area is
+\field{Copernicus\_DSM\_COG\_10\_N54\_00\_W006\_00\_DEM.tif}, from
+\url{https://copernicus-dem-30m.s3.amazonaws.com}. Clip it to the area and save it in EPSG:3857 as
+\field{dem\_3857.tif}, for example in QGIS with \menu{Raster > Projections > Warp (Reproject)}. Heights in the area
+range from 0 to 36~m.
+\end{enumerate}
+
+\section{Importing the terrain}
+\begin{enumerate}
+\item Start a new file and delete the default objects.
+\item Choose \menu{GIS > Import > Georeferenced raster}, select \field{dem\_3857.tif}, set \menu{Mode} to
+\field{DEM raw data build}, the raster CRS to \field{EPSG:3857} and tick \menu{Fill nodata}. Click
+\menu{Import georaster}.
+\item The terrain appears as a mesh with one vertex per DEM cell, and the scene becomes georeferenced in
+EPSG:3857 with its origin at the centre of the raster. Rename the mesh \field{Terrain (Copernicus GLO-30)}
+(Fig.~\ref{fig:p5_dem}).
+\end{enumerate}
+\shot{p5_dem}{The terrain mesh: (1) the object in the Outliner; (2) the terrain, about 2~km across.\label{fig:p5_dem}}{\linewidth}
+
+\section{Importing buildings and streets}
+\begin{enumerate}
+\item Choose \menu{GIS > Import > Openstreetmap (.osm)} and select \field{street.osm}.
+\item Tick \menu{Ways}, \menu{Separate objects}, \menu{Elevation from object} with the terrain mesh, and
+\menu{Extrude buildings}. Set \menu{Default height} to \field{6} m and \menu{Level height} to \field{3} m; buildings
+with a \texttt{building:levels} tag are extruded by levels $\times$ 3~m, the rest by 6~m.
+\item Click \menu{Import}. The Outliner lists the buildings and streets in an \emph{OSM} collection, and each
+building stands on the terrain (Fig.~\ref{fig:p5_osm}). The import of this area created 489 objects.
+\end{enumerate}
+\shot{p5_osm}{Carmel Street and its neighbours from OpenStreetMap: (1) the imported objects in the Outliner; (2)
+extruded buildings and street centre lines on the terrain.\label{fig:p5_osm}}{\linewidth}
+
+\section{Placing the house}
+\begin{enumerate}
+\item Choose \menu{File > Link} or \menu{File > Append}, open \field{part3\_house.blend}, then the \emph{Object}
+folder, and select the wall, floor and stair objects. \emph{Append} copies them; \emph{Link} keeps a reference to
+the original file.
+\item Move the appended objects into a new collection \field{Our house}.
+\item With all four selected, type the location of the plot in the sidebar (marker 1 in Fig.~\ref{fig:p5_house}).
+To find a plot, select an OSM building on Carmel Street and read its location. Set $Z$ to the terrain height at the
+plot.
+\end{enumerate}
+\shot{p5_house}{The house placed among the OSM buildings: (1) the sidebar \menu{Item} tab with the location;
+(2) the \emph{Our house} collection.\label{fig:p5_house}}{\linewidth}
+
+\checkbox{The terrain spans about 2~km with heights from 0 to 36~m. The OSM import shows the terraces of Carmel
+Street as blocks 6~m high. The house sits on the terrain with its front wall parallel to the street.}
+
+\paragraph{Limitations.} OSM heights are missing for most houses in this area, so the 6~m default is used. The
+30~m DEM is a surface model: it includes some buildings and trees, and it cannot show the level difference between
+a pavement and a garden.

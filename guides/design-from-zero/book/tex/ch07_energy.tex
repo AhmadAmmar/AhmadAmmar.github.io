@@ -1,0 +1,112 @@
+\chapter{Part 7: Heating demand with EnergyPlus}
+\label{ch:energy}
+\goal{Calculate the annual space-heating demand of the terraced house in Belfast weather with EnergyPlus, and
+compare the house as built with two insulation upgrades.}
+
+\paragraph{Prerequisites.} Parts~3 and~4. EnergyPlus 26.2 from \url{https://energyplus.net/downloads}
+(installed in \field{C:\textbackslash EnergyPlusV26-2-0}). Python with \texttt{honeybee-energy}
+(\texttt{pip install honeybee-energy}).
+
+\section{Concepts}
+\begin{description}
+\item[Weather file (EPW)] An hourly year of outdoor temperature, humidity, wind and solar radiation for one
+station, in the EnergyPlus Weather format.
+\item[Typical meteorological year (TMY)] A year assembled from the most typical months of a longer record. The
+file used here, \emph{TMYx 2009--2023}, is built from 15 years of observations.
+\item[U-value] The rate of heat flow through one square metre of a construction per kelvin of temperature
+difference, in W/(m$^2$K). Lower is better insulated.
+\item[Thermal zone] A volume treated as having one air temperature. Each storey of the house is one zone.
+\item[Ideal loads] A heating system of unlimited capacity that supplies exactly the heat needed to hold the set
+point. Its annual output is the \emph{heating demand} of the building fabric, independent of any boiler or heat
+pump efficiency.
+\item[Adiabatic surface] A surface through which no heat flows, used for party walls between houses heated to
+similar temperatures.
+\end{description}
+
+\section{Weather data}
+\begin{enumerate}
+\item Open \url{https://climate.onebuilding.org}, choose \menu{WMO Region 6 -- Europe}, then \menu{United Kingdom},
+and scroll to \menu{NIR\_Northern\_Ireland} (Fig.~\ref{fig:p7_weather}).
+\item Download \field{GBR\_NIR\_Belfast.Intl.AP.039170\_TMYx.2009-2023.zip} (Belfast International Airport, station
+039170; marker 2) and extract it. The archive holds the \field{.epw} weather file and a \field{.ddy} file of design
+days.
+\end{enumerate}
+\shot{p7_weather}{The Northern Ireland weather files on climate.onebuilding.org: (1) the address; (2) the Belfast
+International Airport TMYx file for 2009--2023.\label{fig:p7_weather}}{\linewidth}
+
+\section{The energy model}
+The program \field{scripts/house\_energy.py} builds the model with honeybee-energy, writes an EnergyPlus input file
+(\field{in.idf}) and runs EnergyPlus once per case. Table~\ref{tab:energy_inputs} lists its inputs.
+\begin{table}[H]
+\centering
+\caption{Inputs of the energy model.\label{tab:energy_inputs}}
+\begin{tabular}{p{0.3\linewidth}p{0.62\linewidth}}
+\toprule
+Input & Value \\
+\midrule
+Geometry & Two zones of 5.0~m $\times$ 9.0~m $\times$ 2.6~m, one per storey; 90~m$^2$ floor area \\
+Party walls & Adiabatic \\
+Windows & 16\,\% of the front and back walls on the ground floor, 14\,\% on the first floor (from the IFC model);
+double glazing, U = 2.8~W/(m$^2$K), solar heat gain coefficient 0.7 \\
+Ground floor & 150~mm concrete and 50~mm screed on the ground \\
+Gains & 2 occupants; lighting 2~W/m$^2$; appliances 3~W/m$^2$, constant \\
+Infiltration & 0.0006~m$^3$/s per m$^2$ of external wall and roof (a leaky older house) \\
+Heating & Ideal loads, set point 21~°C at all hours; no cooling \\
+Weather & Belfast International Airport TMYx 2009--2023 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The three cases differ only in the external wall and the ceiling below the loft (Table~\ref{tab:energy_results}):
+\begin{enumerate}
+\item \textbf{Base}: 215~mm solid brick with 15~mm plaster; 100~mm of mineral wool in the loft.
+\item \textbf{Internal wall insulation}: 80~mm of PIR board (conductivity 0.022~W/(m\,K)) and 12.5~mm plasterboard
+on the inside of the brick.
+\item \textbf{Wall and loft}: case 2 with the loft insulation increased to 300~mm.
+\end{enumerate}
+
+\section{Running the simulation}
+\begin{enumerate}
+\item Run \texttt{python house\_energy.py <epw file> out}. For each case the program writes a folder with
+\field{in.idf} and the EnergyPlus outputs, and prints one line of results. Each run takes about 15~s; EnergyPlus
+reports \emph{EnergyPlus Completed Successfully} with 0 severe errors.
+\item The annual heating demand is the sum of \emph{Zone Ideal Loads Supply Air Total Heating Energy} for the two
+zones, read from \field{eplusout.sql}. The program writes it to \field{out/results.csv}.
+\end{enumerate}
+
+\section{Results}
+\begin{table}[H]
+\centering
+\caption{Annual space-heating demand of the terraced house, Belfast.\label{tab:energy_results}}
+\begin{tabular}{lrrrr}
+\toprule
+Case & Wall U & Roof U & Heating & Heating \\
+ & (W/m$^2$K) & (W/m$^2$K) & (kWh/yr) & (kWh/m$^2$yr) \\
+\midrule
+Base: solid brick, 100~mm loft & 2.08 & 0.40 & 11,794 & 131.0 \\
+Internal wall insulation, 80~mm PIR & 0.24 & 0.40 & 6,915 & 76.8 \\
+Wall insulation and 300~mm loft & 0.24 & 0.14 & 5,959 & 66.2 \\
+\bottomrule
+\end{tabular}
+
+\smallskip\footnotesize Source: EnergyPlus 26.2, model \texttt{house\_energy.py}, run 28 November 2026. Floor area
+90~m$^2$. U-values include surface resistances.
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{p7_results}
+\caption{Annual space-heating demand per square metre of floor for the three cases (Table~\ref{tab:energy_results}).\label{fig:p7_results}}
+\end{figure}
+Internal wall insulation reduces the heating demand by 4,879~kWh a year (41\,\%). Adding 200~mm of loft insulation
+saves a further 956~kWh (14\,\% of the remainder). The wall gives the larger saving because, with the party walls
+adiabatic, the front and back walls (about 44~m$^2$ of opaque wall) have a U-value about five times that of the
+ceiling.
+
+\checkbox{The base case gives about 131~kWh/m$^2$ a year and each upgrade lowers the demand. If a case gives 0~kWh,
+the output variable is missing from \field{eplusout.sql}: check that the zones have an ideal loads system.}
+
+\paragraph{Limitations.} The infiltration rate and internal gains are assumed, not measured; together they change
+the result by tens of percent. Internal wall insulation on solid brick can cause condensation in the wall and needs
+a hygrothermal assessment. The model has no thermal bridges at floor and wall junctions. Demand is not consumption:
+dividing by the efficiency of the heating system gives the fuel used. This part uses EnergyPlus directly;
+OpenStudio, which wraps EnergyPlus with a graphical application and measures, needs the
+\texttt{honeybee-openstudio} package for the same workflow.

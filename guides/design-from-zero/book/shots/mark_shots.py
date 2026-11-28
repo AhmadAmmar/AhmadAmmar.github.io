@@ -1,11 +1,14 @@
 # Draws numbered red markers (house style of research_helpers.browser_tutor) on shots/raw/*.png -> figs/*.png,
 # and writes a contact sheet to shots/contact.png for checking.
-import json, os, time
+import json, os, sys, time
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW, FIGS = os.path.join(HERE, "raw"), os.path.normpath(os.path.join(HERE, "..", "figs"))
-marks = json.load(open(os.path.join(RAW, "marks.json")))
+import glob
+marks = {}
+for f in sorted(glob.glob(os.path.join(RAW, "marks_*.json"))):
+    marks.update(json.load(open(f)))
 done = []
 for name, m in marks.items():
     if name.startswith("_"):
@@ -13,6 +16,8 @@ for name, m in marks.items():
     if "error" in m:
         print("missing", name, m["error"]); continue
     im = Image.open(os.path.join(RAW, name + ".png")).convert("RGB")
+    if "inner" in m:  # window frame from PrintWindow, contents from Blender's own screenshot
+        im.paste(Image.open(os.path.join(RAW, name + "_inner.png")).convert("RGB"), tuple(m["inner"]))
     k = im.width / m["size"][0]
     d = ImageDraw.Draw(im); f = ImageFont.truetype("arialbd.ttf", int(17 * k))
     for n, (x0, y0, x1, y1) in enumerate(m["boxes"], 1):
@@ -27,7 +32,8 @@ for name, m in marks.items():
             im.save(os.path.join(FIGS, name + ".png")); break
         except OSError:
             time.sleep(0.5)
-    done.append(im)
+    if name.startswith(sys.argv[1] if len(sys.argv) > 1 else ""):
+        done.append(im)
 w = 480; h = int(done[0].height * w / done[0].width)
 sheet = Image.new("RGB", (w * 4, h * ((len(done) + 3) // 4)), "white")
 for i, im in enumerate(done):

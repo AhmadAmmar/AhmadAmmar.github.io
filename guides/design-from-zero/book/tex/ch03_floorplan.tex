@@ -1,0 +1,141 @@
+\chapter{Part 3: Floor plans}
+\label{ch:floorplan}
+\goal{Model the walls, doors and windows of a studio flat and of a two-bedroom terraced house in Belfast, and
+produce a dimensioned ground-floor plan at 1:50 with a title block.}
+
+\paragraph{Prerequisites.} Parts~0--2. A new file with the default objects deleted and \menu{Length} set to
+\field{Meters}.
+
+\section{Concepts}
+\begin{description}
+\item[Plan] A horizontal section through a building, conventionally cut 1.2~m above the floor and viewed from
+above. Walls cut by the plane are drawn solid (poché); doors appear as gaps; windows, whose sills are below the
+cut, appear as a line or a thin solid across the wall.
+\item[Opening] A door or window. It is described by its position along the wall, its width, its sill height
+(0~m for a door) and its head height (2.1~m for both doors and windows in this chapter).
+\item[Terraced house] A house that shares its two side walls (party walls) with its neighbours. The type in this
+part is the late-Victorian two-storey terrace common in south Belfast: 5.0~m wide, 9.0~m deep, with 230~mm solid
+brick walls.
+\item[Title block] The panel on a drawing sheet that states the project, drawing title, scale, sheet size, drawing
+number, revision, author and date.
+\end{description}
+
+\section{Building walls from boxes}
+In this part each wall is a box whose length, thickness and height are typed, as in Part~2. An opening divides the
+wall into pieces: the wall on either side of the opening, the part below the sill and the part above the head.
+\begin{enumerate}
+\item Create a collection \field{Studio} and make it active.
+\item The studio is 6.0~m by 4.5~m inside, with 300~mm external walls 2.6~m high. Add the front wall as a box
+6.6~m $\times$ 0.3~m $\times$ 2.6~m, with its lower corner at $(-0.3, -0.3, 0)$.
+\item Make the door opening: the door is 0.9~m wide, starting 0.5~m from the inside corner. Divide the front wall
+into the piece left of the door (0.8~m long including the corner), the piece above the door (from 2.1~m to
+2.6~m) and the piece to the right. Use \menu{Shift + D} and typed moves to create each piece from the first box, and
+type its \menu{Dimensions} in the sidebar.
+\item Make the window opening in the same way: 1.2~m wide, starting 3.0~m from the corner, sill 0.9~m, head
+2.1~m. A window has a piece below the sill as well as above the head.
+\item Add the back wall (one window, 2.0~m from the corner), the two side walls and the shower-room partitions
+(100~mm thick, with a 0.7~m door).
+\item Select all wall pieces and join them (\menu{Ctrl + J}) into one object, \field{Studio walls}
+(Fig.~\ref{fig:p3_studio}).
+\end{enumerate}
+\shot{p3_studio}{The studio walls: (1) the \emph{Studio} collection in the Outliner; (2) the joined walls with the
+front door and windows.\label{fig:p3_studio}}{\linewidth}
+
+\section{A plan view with an orthographic camera}
+A camera can produce the plan cut. A camera's \emph{clip start} and \emph{clip end} distances limit what it sees, so
+a camera placed 1.2~m above the floor and looking down shows only what lies below 1.2~m.
+\begin{enumerate}
+\item Choose \menu{Add > Camera}. In the sidebar set its location to \field{3}, \field{2}, \field{1.2} and its rotation
+to \field{0}, \field{0}, \field{0}; the camera now looks straight down.
+\item In \menu{Properties > Object Data} (the green camera icon), set \menu{Type} to \field{Orthographic},
+\menu{Orthographic Scale} to \field{10} m and \menu{Clip Start} to \field{0.01} m (marker 1 in
+Fig.~\ref{fig:p3_studio_plan}).
+\item Choose \menu{View > Cameras > Set Active Object as Camera} (\menu{Ctrl + Numpad 0}). The viewport shows the
+camera's view (marker 2): the walls are cut at 1.2~m, the doors show as gaps and the windows as solid sills.
+\item In the viewport header open the \menu{Shading} popover and choose \menu{Lighting: Flat}, \menu{Color:
+Single} and a dark colour, so that the cut walls read as solid.
+\end{enumerate}
+\shot{p3_studio_plan}{The plan camera: (1) the camera properties: orthographic, scale 10~m, clip start 0.01~m;
+(2) the camera view, cut at 1.2~m.\label{fig:p3_studio_plan}}{\linewidth}
+
+\section{The two-bedroom terraced house}
+Table~\ref{tab:house} lists the rooms. The ground floor has a front living room and a back kitchen separated by a
+100~mm partition; the stair (13 risers of 200~mm, going 250~mm) rises along the left party wall. The first floor has
+a front bedroom, a back bedroom and a bathroom.
+\begin{table}[H]
+\centering
+\caption{Rooms of the two-bedroom terraced house (internal dimensions).\label{tab:house}}
+\begin{tabular}{llrr}
+\toprule
+Floor & Room & Width (m) & Depth (m) \\
+\midrule
+Ground & Living room & 4.54 & 3.97 \\
+Ground & Kitchen and stair & 4.54 & 4.47 \\
+First & Bedroom 1 & 4.54 & 3.97 \\
+First & Bedroom 2 & 3.54 & 2.70 \\
+First & Bathroom & 3.54 & 1.67 \\
+\bottomrule
+\end{tabular}
+
+\smallskip\footnotesize Source: dimensions chosen for this book; external size 5.0~m $\times$ 9.0~m.
+\end{table}
+\begin{enumerate}
+\item Create two collections, \field{Ground floor} and \field{First floor}.
+\item In \emph{Ground floor}, build the front wall (5.0~m, 0.23~m thick, 2.6~m high) with a 0.9~m front door at
+0.4~m and a 1.6~m window at 2.2~m; the back wall with a 1.2~m window at 2.0~m and a 0.9~m back door at 3.6~m; the
+two party walls; and the partition at $y = 4.2$~m with a door at 2.0~m.
+\item Build the stair as in Part~2: a step 0.9~m $\times$ 0.25~m $\times$ 0.2~m at $(0.23, 4.3, 0)$, with an Array
+modifier of 13 copies and relative offset (0, 1, 1).
+\item In \emph{First floor}, add a floor slab 4.54~m $\times$ 8.54~m $\times$ 0.1~m at height 2.6~m, and walls 2.5~m
+high starting at 2.7~m, with the windows and partitions of Table~\ref{tab:house}.
+\item Save the file as \field{part3\_house.blend} (Fig.~\ref{fig:p3_house}).
+\end{enumerate}
+\shot{p3_house}{The terraced house: (1) the Outliner with the \emph{Ground floor} and \emph{First floor}
+collections.\label{fig:p3_house}}{\linewidth}
+
+\section{Dimensions}
+Dimension lines in this book are thin boxes with tick marks and a text object for the value.
+\begin{enumerate}
+\item Hide the \emph{First floor} collection.
+\item Create a collection \field{Dimensions}. Add a box 5.0~m $\times$ 0.03~m $\times$ 0.015~m, 0.6~m outside the
+front wall, and two ticks 0.2~m long at its ends.
+\item Choose \menu{Add > Text}. Press \menu{Tab}, delete the word \emph{Text}, type \field{5000} and press \menu{Tab}.
+Set its size to \field{0.22} in \menu{Properties > Object Data > Geometry}, and move it above the line.
+\item Repeat for the overall depth (9000), the internal width (4540) and the kitchen depth (4470). For a vertical
+dimension, rotate the text 90° about $Z$.
+\item Add an orthographic plan camera at $(2.6, 3.4, 1.2)$ with an orthographic scale of \field{14.85} m. At 1:50,
+14.85~m is 297~mm, the long side of an A4 sheet. Set \menu{Properties > Output > Resolution} to \field{2100} by
+\field{2970} pixels, an A4 sheet in portrait at 254 pixels per inch (Fig.~\ref{fig:p3_ground_plan}).
+\end{enumerate}
+\shot{p3_ground_plan}{The ground floor in the plan camera with dimensions: (1) the Outliner with the
+\emph{Dimensions} collection.\label{fig:p3_ground_plan}}{\linewidth}
+
+\section{Title block and drawing output}
+\begin{enumerate}
+\item Create a collection \field{Title block}. Draw its frame with thin boxes, 10.1~m $\times$ 2.3~m in model
+units, which is 202~mm $\times$ 46~mm on the sheet at 1:50.
+\item Add text objects for the title, the drawing name, the scale (\emph{1:50 at A4}), the drawing number, the
+revision, the author and the date. Add a north arrow and the letter N.
+\item Set \menu{Properties > Render > Render Engine} to \field{Workbench} and \menu{Color Management > View
+Transform} to \field{Standard}; in \menu{World}, set the colour to white.
+\item Choose \menu{Render > Render Image} (\menu{F12}) and in the render window \menu{Image > Save As}, as
+\field{ground\_floor\_plan.png} (Fig.~\ref{fig:p3_title}).
+\end{enumerate}
+\shot{p3_title}{The completed sheet in the camera view: (1) \menu{Output} properties with the A4 resolution, 2100
+$\times$ 2970 pixels; (2) the sheet with plan, dimensions and title block.\label{fig:p3_title}}{\linewidth}
+Fig.~\ref{fig:p3_drawing} is the rendered sheet. Printed at 254 pixels per inch it fills an A4 page, and a length of
+5000~mm on the house measures 100~mm on the paper.
+\begin{figure}[H]\centering
+\includegraphics[height=0.55\textheight]{p3_drawing}
+\caption{The rendered ground-floor plan, 1:50 at A4.\label{fig:p3_drawing}}
+\end{figure}
+
+\checklist{
+\item The studio walls are 300~mm thick and have one door and two windows in the front and back walls.
+\item The house is 5000~mm $\times$ 9000~mm externally; the dimension texts read 5000, 9000, 4540 and 4470.
+\item The plan camera is orthographic with a scale of 14.85~m and a clip start of 0.01~m at 1.2~m height.
+\item The rendered sheet is 2100 $\times$ 2970 pixels and includes the title block and a north arrow.
+}
+
+\paragraph{Exercise.} Produce the first-floor plan on a second sheet: hide the ground floor, show the first floor,
+move the plan camera to 3.9~m height (1.2~m above the first floor) and change the drawing title and number.

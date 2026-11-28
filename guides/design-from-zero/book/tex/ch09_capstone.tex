@@ -1,0 +1,58 @@
+\chapter{Part 9: Capstone project}
+\label{ch:capstone}
+\goal{Carry one building of your choice from survey to drawings, an IFC model, a site model and an energy
+assessment, and report the results with their limitations.}
+
+\section{Brief}
+Choose a building in Belfast, or in another place you can visit, with one to three storeys and a floor area between
+50 and 300~m$^2$. A house, a small shop, a community hall or a school classroom block are suitable. Obtain the
+owner's permission before measuring inside a private building; external measurements from the street need no
+permission, but do not record people or vehicle registrations.
+
+The project has five deliverables:
+\begin{enumerate}
+\item \textbf{Survey and drawings} (Parts~1--3). Measure the building with a tape or laser measure and record the
+measurements on hand sketches. Model it in Blender and produce, on A4 or A3 sheets with title blocks: each floor
+plan at 1:50 or 1:100, one section, and two elevations, all dimensioned.
+\item \textbf{IFC model} (Part~4). Model the walls, slabs, roof, doors and windows with types and materials. Export
+a schedule of elements and quantities, and a validation report with 0 schema issues.
+\item \textbf{Site model} (Parts~5 and~6). Import terrain and OSM buildings for an area of at least 300~m $\times$
+300~m around the building, place your model in it, and render one aerial view.
+\item \textbf{Energy assessment} (Part~7). Calculate the annual space-heating demand for the building as surveyed
+and for at least two improvement measures. State every assumed input.
+\item \textbf{District context} (Part~8, optional). Run City Energy Analyst for the buildings within 100~m and state
+where your building lies in the distribution of heating demand.
+\end{enumerate}
+
+\section{Report}
+Write a report of no more than 3,000 words with these sections: \emph{Building and site}, \emph{Method},
+\emph{Drawings} (as an appendix), \emph{IFC model}, \emph{Energy results}, \emph{Limitations} and \emph{References}.
+Every number in the report gives its unit and its source (measurement, drawing, model output with file name, or
+reference). Follow the style of this book: definitions, numbered procedures and measured results, without
+unsupported claims.
+
+\section{Assessment criteria}
+\begin{table}[H]
+\centering
+\caption{Assessment criteria for the capstone project.\label{tab:capstone}}
+\begin{tabular}{p{0.28\linewidth}rp{0.55\linewidth}}
+\toprule
+Criterion & Weight & Evidence \\
+\midrule
+Accuracy of the model & 25\,\% & Model dimensions agree with the survey to within 50~mm \\
+Drawings & 20\,\% & Correct projection, line types, dimensions, scale and title blocks \\
+IFC model & 20\,\% & Classes, storeys, types and materials correct; 0 validation issues \\
+Energy assessment & 20\,\% & Inputs stated; results reproducible from the files submitted \\
+Report & 15\,\% & Clear structure, sources for all numbers, limitations stated \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\checklist{
+\item Survey sketches with every measurement, scanned or photographed.
+\item \field{.blend} files for the model and the site, and the rendered drawing sheets (PDF).
+\item \field{.ifc} file, schedule (CSV) and validation report.
+\item Energy model input files (\field{.idf}), the weather file name and \field{results.csv}.
+\item Report (PDF), with all figures referenced in the text.
+\item A README that lists every file and the software versions used.
+}

@@ -7,7 +7,7 @@ engine = "xelatex"
 source = "tex"
 figures = "figs"
 defines = ["preamble_book"]
-chapters = ["ch_intro", "ch00_interface", "ch01_drawing", "ch02_precision", "ch_plan"]
+chapters = ["ch_intro", "ch00_interface", "ch01_drawing", "ch02_precision", "ch03_floorplan", "ch04_bim", "ch05_site", "ch06_nodes", "ch07_energy", "ch08_district", "ch09_capstone"]
 
 [web]
 site_name = "Design from zero"

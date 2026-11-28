@@ -1,0 +1,119 @@
+\chapter{Part 4: Building information modelling with Bonsai}
+\label{ch:bim}
+\goal{Describe the house as an Industry Foundation Classes (IFC) model with storeys, wall types, slabs, a roof,
+openings and materials; open it in Bonsai; produce a quantity schedule; and validate the file.}
+
+\paragraph{Prerequisites.} Part~3. Bonsai installed from \menu{Edit > Preferences > Get Extensions} (search
+\emph{Bonsai}, click \menu{Install}). Python with the \texttt{ifcopenshell} package (\texttt{pip install
+ifcopenshell}).
+
+\section{Concepts}
+\begin{description}
+\item[IFC] An open data format (ISO~16739) for building models. An IFC file stores objects by \emph{class}
+(\texttt{IfcWall}, \texttt{IfcSlab}, \texttt{IfcDoor}) with their geometry, materials and properties, so that other
+programs can read them as building elements rather than as shapes.
+\item[Spatial structure] The hierarchy \texttt{IfcProject} $\rightarrow$ \texttt{IfcSite} $\rightarrow$
+\texttt{IfcBuilding} $\rightarrow$ \texttt{IfcBuildingStorey}. Every element is contained in one storey.
+\item[Type] An object such as \texttt{IfcWallType} that holds what several elements share: here, the layer
+build-up of a wall. Changing the type changes every wall of that type.
+\item[Material layer set] An ordered list of materials with thicknesses, for example 215~mm brick and 15~mm
+plaster.
+\item[Opening and filling] A door or window is placed in an \texttt{IfcOpeningElement} that cuts a void in the
+wall; the door or window \emph{fills} the opening.
+\item[Bonsai] A Blender extension that edits IFC files directly. The IFC file, not the Blender file, is the
+model.
+\end{description}
+
+\section{Creating the model}
+The model is written by a short Python program, \field{scripts/house\_ifc.py} in the book's source, which uses the
+\texttt{ifcopenshell.api} functions that Bonsai itself calls. A script states every dimension once and can be run
+again after a change. Table~\ref{tab:ifc_steps} lists what it creates; the same objects can be created in Bonsai
+with \menu{Project Overview > New Project}, the \menu{Spatial} panel and the wall, slab, door and window tools in
+the toolbar.
+\begin{table}[H]
+\centering
+\caption{Contents of the IFC model created by \texttt{house\_ifc.py}.\label{tab:ifc_steps}}
+\begin{tabular}{p{0.3\linewidth}p{0.62\linewidth}}
+\toprule
+Item & Definition \\
+\midrule
+Project, site, building & \emph{Design from zero}, \emph{Belfast plot}, \emph{Terraced house}; units millimetres \\
+Storeys & Ground floor (0.0~m), First floor (2.7~m), Roof (5.2~m) \\
+Wall types & \emph{Solid brick 230 + plaster}: brick 215~mm, plaster 15~mm. \emph{Stud partition 100}: plaster
+12.5~mm, timber 75~mm, plaster 12.5~mm \\
+Walls & Front, back and two party walls per storey (230~mm); one partition per storey (100~mm) \\
+Openings & 2 doors and 5 windows, each with an opening element in its wall \\
+Slabs & Ground slab 150~mm (concrete), first floor 100~mm and ceiling 100~mm (timber) \\
+Roof & Two slopes at 35°, 50~mm, slate, eaves at 5.2~m, ridge along the street \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{enumerate}
+\item Open a terminal in the folder that contains \field{house\_ifc.py} and run
+\texttt{python house\_ifc.py out}. The program writes \field{out/house.ifc}, \field{out/schedule.csv} and
+\field{out/validation.txt}, and prints \texttt{elements 22 issues 0}.
+\end{enumerate}
+
+\section{Opening the model in Bonsai}
+\begin{enumerate}
+\item In Blender choose \menu{File > Open IFC Project} and select \field{house.ifc}. Bonsai creates one Blender
+object per IFC element, named \emph{class/name}, for example \emph{IfcWall/G front wall}.
+\item The Outliner shows the spatial structure as nested collections: \emph{IfcProject}, \emph{IfcSite},
+\emph{IfcBuilding} and the three storeys (marker 1 in Fig.~\ref{fig:p4_load}). \menu{Properties > Scene > Project
+Overview} shows the file, the schema (IFC4) and the spatial tree (marker 2).
+\end{enumerate}
+\shot{p4_load}{The IFC house in Bonsai: (1) the spatial structure in the Outliner; (2) \menu{Project Overview}
+with the file \emph{house.ifc} and schema IFC4.\label{fig:p4_load}}{\linewidth}
+\begin{enumerate}[resume]
+\item Click \emph{IfcWall/G front wall} in the Outliner (marker 2 in Fig.~\ref{fig:p4_wall}). The \menu{Object}
+properties (marker 1) show its IFC class and, further down, its type, material layer set and quantities.
+\item Select \emph{IfcWindow/Living room window}. Its object properties show the class \texttt{IfcWindow};
+the window fills a void in the front wall (Fig.~\ref{fig:p4_window}).
+\item Select \emph{IfcSlab/Roof front slope}. The two roof slopes are slabs with the predefined type
+\texttt{ROOF}, tilted 35° (Fig.~\ref{fig:p4_roof}).
+\end{enumerate}
+\shot{p4_wall}{A wall in Bonsai: (1) its object properties; (2) the wall selected in the Outliner.\label{fig:p4_wall}}{\linewidth}
+\shot{p4_window}{The living-room window: (1) object properties of the \texttt{IfcWindow}; (2) the front wall with
+the door and window voids.\label{fig:p4_window}}{\linewidth}
+\shot{p4_roof}{The pitched roof: (1) the roof slopes selected in the Outliner.\label{fig:p4_roof}}{\linewidth}
+
+\section{Schedule}
+The program calculates the volume and the one-sided area of each element from its geometry. Table~\ref{tab:schedule}
+summarises \field{schedule.csv}. Net wall volumes exclude the openings: the ground-floor front wall is
+$5.0 \times 2.6 \times 0.23 = 2.99$~m$^3$ gross, less $(0.9 \times 2.1 + 1.6 \times 1.2) \times 0.23 = 0.88$~m$^3$
+for the door and window, which gives the 2.11~m$^3$ in the table.
+\begin{table}[H]
+\centering
+\caption{Element schedule of \texttt{house.ifc} (from \texttt{schedule.csv}).\label{tab:schedule}}
+\begin{tabular}{llrr}
+\toprule
+Element & Storey & Volume (m$^3$) & Area (m$^2$) \\
+\midrule
+G front wall & Ground & 2.11 & 12.07 \\
+G back wall & Ground & 2.22 & 12.45 \\
+G party walls (2) & Ground & 10.21 & 49.54 \\
+G partition & Ground & 1.18 & 12.52 \\
+F front wall & First & 2.38 & 12.76 \\
+F back wall & First & 2.48 & 13.34 \\
+F party walls (2) & First & 9.82 & 47.78 \\
+F partition & First & 1.14 & 12.05 \\
+Ground floor slab & Ground & 6.75 & 47.10 \\
+First floor, ceiling & First, Roof & 9.00 & 92.80 \\
+Roof slopes (2) & Roof & 2.75 & 55.98 \\
+Doors (2), windows (5) & Ground, First & 0.66 & 12.11 \\
+\bottomrule
+\end{tabular}
+
+\smallskip\footnotesize Areas are half the total surface of each element; for walls this approximates one face.
+\end{table}
+
+\section{Validation}
+\texttt{ifcopenshell.validate} checks every entity against the IFC4 schema: attribute types, required attributes
+and the cardinality of lists. The run reported \textbf{0 issues} for 564 entities (\field{validation.txt}). The check
+does not test the design: a wall in the wrong place is valid IFC.
+
+\checkbox{\texttt{house.ifc} opens in Bonsai with three storeys, 10 walls of two types, 5 slabs, 2 doors and 5
+windows. \texttt{validation.txt} reads \emph{schema IFC4; entities 564; issues 0}.}
+
+\paragraph{Limitations.} The doors and windows are simple panels without frames or a swing. The party walls are
+modelled in full, although in a terrace they are shared with the neighbours.

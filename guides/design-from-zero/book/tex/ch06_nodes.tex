@@ -1,0 +1,66 @@
+\chapter{Part 6: A procedural terrace with Geometry Nodes}
+\label{ch:nodes}
+\goal{Generate a terrace of houses from four parameters (number of houses, plot width, height variation and random
+seed) with a Geometry Nodes modifier.}
+
+\paragraph{Prerequisites.} Parts~2 and~3.
+
+\section{Concepts}
+\begin{description}
+\item[Geometry Nodes] A modifier whose operations are drawn as a graph of nodes. Each node takes geometry or values
+as inputs and produces outputs; links carry data from left to right.
+\item[Group input] The node whose outputs become the parameters shown in the modifier panel.
+\item[Instance] A reference to an object placed many times. Instances use little memory; \emph{Realize Instances}
+turns them into ordinary geometry.
+\item[Seed] An integer that selects one sequence of random values. The same seed always gives the same terrace.
+\end{description}
+
+\section{The house shell}
+The terrace repeats a simplified house, the \emph{shell}: a box 5.0~m $\times$ 9.0~m with eaves at 5.2~m and a 35°
+gable roof whose ridge runs along the street.
+\begin{enumerate}
+\item In a new file, create a collection \field{House} and add the shell as a mesh. One method: add a cube with
+dimensions 5.0, 9.0 and 5.2~m, apply the scale, set its origin to the front left corner, enter Edit Mode, select the
+top face and extrude it with \menu{E} \field{0} \menu{Enter}, scale it to zero along $Y$ (\menu{S}, \menu{Y},
+\field{0}) and move it up 3.15~m (\menu{G}, \menu{Z}, \field{3.15}). $4.5 \tan 35° = 3.15$~m.
+\item Name it \field{House shell} and hide it; the terrace will show copies of it.
+\end{enumerate}
+
+\section{The node tree}
+\begin{enumerate}
+\item Add an empty mesh object, \field{Terrace}, in a collection \field{Street}. Switch to the \menu{Geometry Nodes}
+workspace (tab at the top) and click \menu{New} in the node editor header. A node group with a \emph{Group Input}
+and a \emph{Group Output} appears.
+\item Delete the link between them. Open the sidebar of the node editor (\menu{N}), select \menu{Group}, and add four
+inputs: \field{Houses} (Integer, default 8, minimum 1), \field{Plot width} (Float, 5.0), \field{Height variation}
+(Float, 0.1) and \field{Seed} (Integer, 0).
+\item Add the nodes with \menu{Shift + A} and link them as in Fig.~\ref{fig:p6_nodes}:
+\begin{itemize}
+\item \emph{Mesh Line}: \menu{Count} from \emph{Houses}; \menu{Offset} from a \emph{Combine XYZ} node whose $X$
+is \emph{Plot width}. This creates one point per plot, 5~m apart.
+\item \emph{Object Info} with the object \emph{House shell}.
+\item \emph{Random Value} (Float): \menu{Min} 1.0, \menu{Max} $1 + $ \emph{Height variation} (a \emph{Math: Add}
+node), \menu{Seed} from \emph{Seed}. A second \emph{Combine XYZ} makes the scale vector $(1, 1, r)$.
+\item \emph{Instance on Points}: points from the Mesh Line, instance from Object Info, scale from the vector.
+\item \emph{Realize Instances}, linked to the Group Output.
+\end{itemize}
+\end{enumerate}
+\shot{p6_nodes}{The \menu{Geometry Nodes} workspace: (1) the node tree \emph{Terrace}; (2) the resulting terrace of
+8 houses, each 5~m wide.\label{fig:p6_nodes}}{\linewidth}
+
+\section{Changing the parameters}
+\begin{enumerate}
+\item Return to the \menu{Layout} workspace and open \menu{Properties > Modifiers}. The four inputs appear as
+fields of the modifier (marker 1 in Fig.~\ref{fig:p6_params}).
+\item Set \menu{Houses} to \field{12}, \menu{Height variation} to \field{0.2} and \menu{Seed} to \field{3}. The
+terrace extends to 60~m and each house is between 1.0 and 1.2 times the base height (marker 2).
+\item Save as \field{part6\_terrace.blend}.
+\end{enumerate}
+\shot{p6_params}{The modifier panel: (1) the inputs Houses 12, Plot width 5.0, Height variation 0.2, Seed 3; (2) the
+terrace of 12 houses with varied heights.\label{fig:p6_params}}{\linewidth}
+
+\checkbox{With \menu{Houses} = 12 and \menu{Plot width} = 5.0, the terrace is 60~m long. Changing only \menu{Seed}
+changes the heights but not the number or spacing of the houses.}
+
+\paragraph{Exercise.} Add a \emph{Boolean Math} switch that omits every fifth house to make an entry to a back
+lane, and add an input for the lane position.
