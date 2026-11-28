@@ -80,17 +80,17 @@ speckle filtering, terrain correction) is covered in the companion SNAP guide.
 \section{Elevation (Copernicus DEM)}
 A digital elevation model (DEM) stores one height per cell. \menu{Symbology > Hillshade} with the light source in the
 north-west shows relief; a second copy of the layer with a \emph{Viridis} colour ramp and blending mode
-\emph{Multiply} shows height (Fig.~\ref{fig:ch05_dem}). Elevation in the Quetta City tehsil ranges from 1,588~m to
-3,298~m (median 1,832~m). The Copernicus DEM is a surface model: buildings and trees add to the ground height, so
+\emph{Multiply} shows height (Fig.~\ref{fig:ch05_dem}). Elevation in Quetta district (HDX boundary) ranges from 1,163~m to
+3,489~m (mean 1,857~m); read the values with \menu{Raster > Zonal Statistics} on the district layer. The Copernicus DEM is a surface model: buildings and trees add to the ground height, so
 values in the city are slightly too high.
-\shot{ch05_dem}{Copernicus DEM: hillshade combined with a Viridis colour ramp (about 1,600~m, dark blue, to 3,300~m,
-yellow).\label{fig:ch05_dem}}{\linewidth}
+\shot{ch05_dem}{Copernicus DEM: hillshade combined with a Viridis colour ramp (dark blue, low, to yellow, high; the
+legend gives the range of the four downloaded tiles).\label{fig:ch05_dem}}{\linewidth}
 
 \section{Land cover (ESA WorldCover 2021)}
 A land-cover map assigns each pixel a class predicted by a classifier trained on reference samples
-(Fig.~\ref{fig:ch05_wc}; ESA's colours set with \menu{Symbology > Paletted/Unique values}). In the Quetta City tehsil:
-bare or sparse vegetation 60.9\%, built-up 18.7\%, shrubland 7.7\%, grassland 6.7\%, cropland 5.7\%, water 0.2\%,
-tree cover 0.1\%. ESA reports a global overall accuracy of about 77\%; accuracy is lower for small classes in arid
+(Fig.~\ref{fig:ch05_wc}; ESA's colours set with \menu{Symbology > Paletted/Unique values}). In Quetta district
+(\menu{Raster > Zonal Histogram} on the district layer): bare or sparse vegetation 74.0\%, grassland 12.1\%,
+shrubland 6.6\%, cropland 4.4\%, built-up 2.8\%; the other classes together cover less than 0.2\%. ESA reports a global overall accuracy of about 77\%; accuracy is lower for small classes in arid
 areas, where orchards are confused with shrubland and dry fields with bare ground. Compare the map with the
 false-colour image: areas shown red (vegetated) in the image should be classed as cropland or tree cover.
 \shot{ch05_wc}{ESA WorldCover 2021: built-up red, bare grey, shrubland orange, grassland yellow, cropland pink, water blue.\label{fig:ch05_wc}}{\linewidth}

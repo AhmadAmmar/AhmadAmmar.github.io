@@ -1,100 +1,100 @@
 \chapter{Three questions about Quetta and Balochistan}\label{ch:questions}
 \goal{Apply the methods of the previous chapters to three questions, from the question to a measured answer and a
-statement of its limitations.}
+statement of its limitations. Every dataset is downloaded in this chapter or an earlier one.}
+
+\section{Downloads for this chapter}
+\begin{center}\small\begin{tabular}{p{0.27\linewidth}p{0.4\linewidth}p{0.23\linewidth}}\toprule
+Dataset & Source & Folder in \field{data/raw}\\\midrule
+Population 2020, constrained, 100~m & WorldPop, \url{https://hub.worldpop.org} (search \emph{Pakistan 2020 constrained}) & \field{worldpop\_pak\_2020}\\
+Conflict events 1989--2024 & UCDP Georeferenced Event Dataset 25.1, \url{https://ucdp.uu.se/downloads} & \field{ucdp\_ged\_25\_1}\\
+District population 2017 & OCHA COD-PS on HDX (\emph{Pakistan subnational population statistics}) & \field{hdx\_cod\_ps\_pak}\\
+Quarries, buildings & OpenStreetMap through QuickOSM (Chapter~\ref{ch:data}) & \field{data/work}\\\bottomrule
+\end{tabular}\end{center}
+None of the downloads needs an account. The UCDP file is a table with coordinates: add it with \menu{Layer > Add
+Layer > Add Delimited Text Layer}, X field \field{longitude}, Y field \field{latitude}, EPSG:4326.
 
 \section{Question 1: distance to the nearest hospital in Quetta City}\label{sec:q1}
-\question{Which parts of the Quetta City tehsil (OpenStreetMap boundary) are more than 2~km in a straight line from the
-nearest place mapped as a hospital, and how many people live there?}
+\question{Which parts of the Quetta City tehsil (HDX boundary) are more than 2~km in a straight line from the nearest
+place mapped as a hospital, and how many people live there?}
 Two kilometres corresponds to about 25 minutes on foot. The analysis requires the hospitals (points), a 2~km zone
 around them (buffer), the part of the tehsil outside the zone (difference), and the population of each part (zonal
 statistics on a population raster).
 
-\paragraph{Data.} \field{places\_osm.gpkg}: OpenStreetMap places downloaded with QuickOSM (Chapter~\ref{ch:data});
-the Quetta City boundary from OpenStreetMap; \field{population.tif}: a gridded population estimate with a cell size of
-3~arc-seconds (about 90~m).
-
-\subsection{Inspecting the attribute table}
-Right-click the places layer and choose \menu{Open Attribute Table} (Fig.~\ref{fig:attr}). Each row is one mapped place.
-The \field{amenity} column (\textbf{2}) gives the type: hospital, school, marketplace and others. The title bar
-(\textbf{3}) gives the number of rows: 367. Many rows have no amenity, and names occur in Urdu and English.
-\shot{q07_attribute_table}{The attribute table of OpenStreetMap places: (1) \menu{Select features using an
-expression}; (2) the \field{amenity} column; (3) the number of features.\label{fig:attr}}{\linewidth}
-
-\subsection{Selecting the hospitals}
-Click \menu{Select features using an expression} (Fig.~\ref{fig:attr}, \textbf{1}) and enter (Fig.~\ref{fig:expr}):
-\begin{center}\field{"amenity" = 'hospital'}\end{center}
-Double quotes enclose a field name; single quotes enclose a text value. Click \menu{Select Features} and close the
-dialog. 21 features are selected; the status bar reports the number, and the selected features are highlighted on the
-map (Fig.~\ref{fig:sel}).
-\shot{q09_expression_typed}{\menu{Select by Expression}: (1) the expression; (2) \menu{Select Features}.\label{fig:expr}}{\linewidth}
-\shot{q10_hospitals_selected}{The 21 selected hospitals highlighted on the map; (1) the selection count in the status
-bar.\label{fig:sel}}{\linewidth}
-
-\subsection{Reprojecting to metres}
-A buffer distance must be in metres. In the Processing Toolbox open \emph{Reproject layer} (Fig.~\ref{fig:reproj}):
-input the places layer (\textbf{1}), tick \menu{Selected features only} (\textbf{2}) so that only the 21 hospitals are
-copied, set the target CRS to EPSG:32642 (\textbf{3}), and press \menu{Run}. The result is named \emph{Hospitals (UTM
-42N)}.
-\shot{q11_reproject_dialog}{\menu{Reproject layer}: (1) input layer; (2) selected features only; (3) target CRS, UTM
-zone 42N.\label{fig:reproj}}{\linewidth}
+\subsection{Preparing the hospitals}
+Chapter~\ref{ch:data} downloaded hospitals as points and as building outlines. Convert the outlines to points with
+\menu{Vector > Geometry Tools > Centroids}, then combine both layers with \emph{Merge vector layers}
+(Fig.~\ref{fig:merge}): select both input layers (\textbf{1}) and set the destination CRS to EPSG:32642 (\textbf{2}).
+Keep only the hospitals inside the Quetta City tehsil (\menu{Vector > Research Tools > Select by Location}, then
+\menu{Export > Save Selected Features As}). The result, \emph{Hospitals (UTM 42N)}, has 23 points.
+\shot{q21_merge_dialog}{\menu{Merge vector layers}: (1) the hospital points and the outline centroids; (2) destination
+CRS, UTM zone 42N.\label{fig:merge}}{\linewidth}
 
 \subsection{Buffer}
-Open \emph{Buffer} (Fig.~\ref{fig:buf}): input the reprojected hospitals (\textbf{1}), distance \field{2000} in
-meters (\textbf{2}), and tick \menu{Dissolve result} (\textbf{3}) so that overlapping circles merge into one zone.
-Press \menu{Run}.
+Open \emph{Buffer} (Fig.~\ref{fig:buf}): input the hospitals (\textbf{1}), distance \field{2000} metres (\textbf{2}),
+and tick \menu{Dissolve result} (\textbf{3}) so that overlapping circles merge into one zone. Press \menu{Run}.
 \shot{q13_buffer_dialog}{\menu{Buffer}: (1) input, the hospitals in UTM; (2) distance, 2000~m; (3) \menu{Dissolve
 result}.\label{fig:buf}}{\linewidth}
 
 \subsection{Difference and clip}
-Reproject the tehsil boundary to EPSG:32642. Open \emph{Difference} (Fig.~\ref{fig:diff}) with the tehsil as input
-layer (\textbf{1}) and the buffer as overlay layer (\textbf{2}). The result is the part of the tehsil more than 2~km
-from any hospital. \emph{Clip} with the buffer as input and the tehsil as overlay gives the part within 2~km.
+Open \emph{Difference} (Fig.~\ref{fig:diff}) with the Quetta City tehsil as input layer (\textbf{1}) and the buffer as
+overlay layer (\textbf{2}). The result is the part of the tehsil more than 2~km from any hospital. \emph{Clip} with the
+buffer as input and the tehsil as overlay gives the part within 2~km.
 \shot{q14_difference_dialog}{\menu{Difference}: (1) input layer, the tehsil; (2) overlay layer, the 2~km zone.\label{fig:diff}}{\linewidth}
 
 \subsection{Zonal statistics}
 A raster is a grid of cells; here each cell holds an estimate of the number of people living in it. Open \emph{Zonal
-statistics} (Fig.~\ref{fig:zonal}): input the area far from hospitals (\textbf{1}), raster layer the population
-(\textbf{2}), and statistic \emph{Sum} only (\textbf{3}), with the prefix \field{pop\_}. Run it, repeat for the area
-within 2~km, and read the field \field{pop\_sum} in each attribute table.
+statistics} (Fig.~\ref{fig:zonal}): input the area far from hospitals (\textbf{1}), raster layer the WorldPop population
+(\textbf{2}), and statistic \emph{Sum} only (\textbf{3}). Run it, repeat for the area within 2~km, and read the field
+\field{\_sum} in each attribute table.
 \shot{q15_zonal_dialog}{\menu{Zonal statistics}: (1) zones; (2) population raster; (3) statistics.\label{fig:zonal}}{\linewidth}
 
 \subsection{Result}
 \begin{center}
 \begin{tabular}{lrr}\toprule
- & Area (km\textsuperscript{2}) & Population \\\midrule
-More than 2~km from a hospital & 346.1 & 272,278 \\
-Within 2~km of a hospital & 85.6 & 374,572 \\\bottomrule
+ & Area (km\textsuperscript{2}) & Population (WorldPop 2020) \\\midrule
+More than 2~km from a hospital & 1,293 & 302,283 \\
+Within 2~km of a hospital & 90 & 412,960 \\\midrule
+Quetta City tehsil & 1,383 & 715,243 \\\bottomrule
 \end{tabular}
 \end{center}
-272,278 people, 42\% of the tehsil's estimated population, live more than 2~km in a straight line from a place mapped
-as a hospital. The hospitals are concentrated in the northern, older part of the city; the southern belt along the
-Sariab and Hazarganji roads and the eastern part of the tehsil have none within 2~km (Fig.~\ref{fig:q1map}).
-\shot{q16_answer_map}{Question~1: within 2~km of a hospital (green), farther (red), hospitals (crosses); (1) the Layers
-panel. The colour-blind-safe version is in Chapter~3.\label{fig:q1map}}{\linewidth}
+302,283 people, 42\% of the tehsil's estimated population, live more than 2~km in a straight line from a place mapped
+as a hospital. The 23 hospitals lie in the dense urban core, which covers 7\% of the tehsil's area; the rest of the
+tehsil, including the southern belt along the Sariab road, has none within 2~km (Fig.~\ref{fig:q1map}).
+\shot{q16_answer_map}{Question~1: within 2~km of a hospital (green), farther (red), hospitals (points); (1) the Layers
+panel. The colour-blind-safe version is in Chapter~\ref{ch:access}.\label{fig:q1map}}{\linewidth}
 
 \paragraph{Limitations.}
 \begin{itemize}
-\item Completeness: only places tagged \field{amenity=hospital} in OpenStreetMap are counted. Clinics, dispensaries
-and some private hospitals may be absent or tagged differently.
-\item Measure: straight-line distance ignores the road network, terrain, checkpoints and cost. Travel time along
-roads is the appropriate next step.
-\item Population: a gridded population dataset distributes census totals over cells with a model; the values are
-estimates and should be reported rounded.
+\item Population: WorldPop estimates 715,243 people in the tehsil, whereas the 2017 census (COD-PS) reports 2,254,973
+for Quetta City. The modelled raster underestimates the city by a factor of about three; report the shares (42\%), not
+the counts, and state the source.
+\item Boundary: the HDX tehsil (1,383~km\textsuperscript{2}) includes rural land beyond the city; an OpenStreetMap
+boundary of the city covers 346~km\textsuperscript{2}. The area far from hospitals depends on this choice.
+\item Completeness: only features tagged \field{amenity=hospital} in OpenStreetMap are counted; clinics and some private
+hospitals may be absent or tagged differently.
+\item Measure: straight-line distance ignores roads, terrain, checkpoints and cost. Travel time along roads is the
+appropriate next step.
 \end{itemize}
 
 \subsection{The finished map}
-\menu{Project > New Print Layout}; add the map, a title that states the finding, a legend, a scale bar, a north arrow
-and a note on sources and limitations (Chapter~4). Fig.~\ref{fig:layout} shows the layout.
+\menu{Project > New Print Layout}; add the map, a title that states the finding, a legend, a scale bar and a note on
+sources and limitations (Chapter~\ref{ch:map}). Fig.~\ref{fig:layout} shows the layout.
 \shot{q24_layout_q1}{The print layout for Question~1 in the Layout Designer.\label{fig:layout}}{\linewidth}
 
 \section{Question 2: extraction sites and conflict events by district}
-\question{Which districts of Balochistan have the most mapped extraction sites (mines, quarries, oil and gas) per
-1,000~km\textsuperscript{2}, and are these the districts with the most recorded conflict events?}
+\question{Which districts of Balochistan have the most mapped extraction sites per 1,000~km\textsuperscript{2}, and are
+these the districts with the most recorded conflict events?}
 
-\paragraph{Data.} \field{bal\_districts.gpkg} (HDX 2022, with 2017 census population); \field{bal\_extraction.gpkg}
-(OpenStreetMap features with extraction-related \field{landuse} and \field{man\_made} tags, such as quarries and
-mineshafts);
-\field{bal\_events.gpkg} (conflict events from the Uppsala Conflict Data Program, UCDP).
+\paragraph{Data.} The 35 districts of Balochistan (HDX \field{pak\_admin2}, Chapter~\ref{ch:data}); quarries from
+QuickOSM with the key \field{landuse} and value \field{quarry} over Balochistan (the query \field{man\_made=mineshaft}
+returns no features), with outlines converted to centroids, 108 sites inside the province; UCDP events, 1,101 in
+Balochistan out of 7,855 in Pakistan; and the 2017 district populations from COD-PS.
+
+\paragraph{Joining population.} Join the COD-PS table to the districts by district \emph{name}
+(\menu{Layer Properties > Joins}), not by P-code: the 2017 table uses codes from before the 2022 boundaries, and a join
+by code attaches populations to the wrong districts without any warning. Five districts receive no population: Chaman,
+Duki and Shaheed Sikandarabad did not exist in 2017, Sherani has no row in the table, and the table spells Lasbela
+\emph{Las Bela}. Correct the spelling in a copy of the table and leave the others empty.
 
 \subsection{Counting points in polygons}
 Open \emph{Count points in polygon} (Fig.~\ref{fig:count}): polygons the districts (\textbf{1}), points the extraction
@@ -106,80 +106,77 @@ conflict events and the field name \field{n\_events}.
 Counts increase with district size. Divide by area: in the Field Calculator (Fig.~\ref{fig:fc}) create the decimal
 field \field{extract\_per\_1000km2} (\textbf{1}, \textbf{2}) with the expression (\textbf{3})
 \begin{center}\field{"n\_extract" / ("area\_sqkm" / 1000)}\end{center}
-and a second field \field{events\_per\_100k} with \field{"n\_events" / ("pop2017" / 100000)}.
+and a second field \field{events\_per\_100k} with \field{"n\_events" / ("T\_TL" / 100000)}, where \field{T\_TL} is the
+joined 2017 total population.
 \shot{q18_field_calculator}{The Field Calculator: (1) output field name; (2) output field type; (3) the expression.\label{fig:fc}}{\linewidth}
 
 \subsection{Graduated symbology}
 In \menu{Layer Properties > Symbology} (Fig.~\ref{fig:sym}) choose \emph{Graduated} (\textbf{1}), the value
 \field{extract\_per\_1000km2} (\textbf{2}), the mode \emph{Natural Breaks (Jenks)} (\textbf{3}) with 5 classes
 (\textbf{4}), then \menu{Classify} (\textbf{5}) and \menu{OK} (\textbf{6}). Natural breaks place class limits at gaps in
-the data distribution. For comparison between maps, equal intervals or quantiles are preferable; the classification
-method affects the visual impression and must be stated.
+the data distribution; the classification method affects the visual impression and must be stated. The conflict events
+are shown only as district totals: their points are kept hidden.
 \shot{q19_symbology_dialog}{\menu{Symbology}, graduated: (1) renderer; (2) value; (3) mode; (4) number of classes;
 (5) \menu{Classify}; (6) \menu{OK}.\label{fig:sym}}{\linewidth}
-\shot{q20_extraction_map}{Mapped extraction sites per 1,000~km\textsuperscript{2} by district, with the sites; (1) the
-Layers panel.\label{fig:extr}}{\linewidth}
+\shot{q20_extraction_map}{Mapped extraction sites per 1,000~km\textsuperscript{2} by district; (1) the Layers panel.\label{fig:extr}}{\linewidth}
 
 \subsection{Result}
 \begin{center}
 \begin{tabular}{lrrrr}\toprule
 District & Sites & Per 1,000 km\textsuperscript{2} & Events & Per 100,000 people \\\midrule
-Lasbela & 93 & 6.62 & 12 & 2.1 \\
-Nasirabad & 16 & 4.96 & 21 & 4.3 \\
-Kachhi & 23 & 4.29 & 27 & 11.4 \\
-Quetta & 9 & 2.39 & 210 & 9.2 \\
-Dera Bugti & 19 & 1.85 & 89 & 28.5 \\
-Gwadar & 18 & 1.56 & 62 & 23.5 \\\bottomrule
+Kachhi & 22 & 4.10 & 27 & 11.4 \\
+Lasbela & 29 & 2.06 & 12 & -- \\
+Quetta & 6 & 1.60 & 210 & 9.2 \\
+Killa Saifullah & 11 & 0.89 & 4 & 1.2 \\
+Khuzdar & 20 & 0.65 & 39 & 4.9 \\\midrule
+Kech & 2 & 0.08 & 188 & 20.7 \\
+Dera Bugti & 0 & 0 & 90 & 28.8 \\
+Gwadar & 4 & 0.35 & 62 & 23.5 \\\bottomrule
 \end{tabular}
 \end{center}
-Across the 35 districts, the Spearman rank correlation between extraction-site density and conflict events is 0.22, a
-weak association. Lasbela, with the industrial and quarrying belt adjoining Karachi, has the highest density of mapped
-extraction sites but few events. Dera Bugti (the Sui gas field) and Gwadar (the port) have the highest event rates per
-population with intermediate site densities. Co-location alone does not establish that extraction causes conflict; the
-map identifies districts for further study.
+The UCDP data record 1,101 events in Balochistan from 1989 to 2024, with a best estimate of 4,257 deaths. Across the
+35 districts the Spearman rank correlation between extraction-site density and the number of events is 0.13, a weak
+association. Kachhi and Lasbela have the highest densities of mapped quarries but few events; Quetta, Kech, Dera Bugti
+and Gwadar have the most events, and Dera Bugti, Gwadar and Kech the highest rates per population, with few mapped
+sites. Co-location alone does not establish that extraction causes conflict; the map identifies districts for further
+study. Lasbela's rate per population is missing because of the spelling difference described above.
 
 \paragraph{Limitations.} OpenStreetMap records quarries near roads and towns more completely than mines in remote
-valleys, and a gas field is a single point regardless of its size. The event data depend on reporting. Rates per person
-use the 2017 census. Districts are large and internally varied; the same analysis on tehsils or a grid may give a
-different result (the modifiable areal unit problem).
+valleys, and a gas field such as Sui (Dera Bugti) is not mapped as a quarry at all. The event data depend on reporting.
+Rates per person use the 2017 census on 2022 boundaries. Districts are large and internally varied; the same analysis
+on tehsils or a grid may give a different result (the modifiable areal unit problem).
 
 \section{Question 3: completeness of mapped buildings in Quetta City}\label{sec:q3}
-\question{How many 500~m grid squares in Quetta City contain at least one building mapped in OpenStreetMap, and how does
-this compare with the distribution of population?}
-
-\subsection{Merging two place layers}
-OpenStreetMap and Overture Maps each contain places the other lacks. \emph{Merge vector layers} (Fig.~\ref{fig:merge})
-combines them: select both input layers (\textbf{1}) and set the destination CRS to EPSG:32642 (\textbf{2}). The merged
-layer contains 2,059 places and a field recording the source layer of each feature. Duplicate records of the same place
-remain and must be removed by inspection or by a distance threshold.
-\shot{q21_merge_dialog}{\menu{Merge vector layers}: (1) input layers; (2) destination CRS.\label{fig:merge}}{\linewidth}
+\question{How many 500~m grid squares in the Quetta City tehsil contain at least one building mapped in OpenStreetMap,
+and how does this compare with the distribution of population?}
 
 \subsection{A grid and a spatial join}
-Create a 500~m grid over the tehsil with \emph{Create grid} (type \emph{Rectangle (Polygon)}, spacing 500~m) and clip
-it to the tehsil. Then run \emph{Join attributes by location (summary)} (Fig.~\ref{fig:join}): join to the grid
-(\textbf{1}), where the features \emph{intersect} (\textbf{2}), with the buildings layer and the summary \emph{count}.
-Each square then holds the number of buildings that intersect it.
+Download the buildings with QuickOSM (key \field{building}, empty value, extent the Quetta City tehsil): 1,265
+features, of which 1,258 are outlines. Create a 500~m grid over the tehsil with \emph{Create grid} (type
+\emph{Rectangle (Polygon)}, spacing 500~m) and keep the squares that intersect the tehsil: 5,777 squares. Then run
+\emph{Join attributes by location (summary)} (Fig.~\ref{fig:join}): join to the grid (\textbf{1}), where the features
+\emph{intersect} (\textbf{2}), with the buildings layer and the summary \emph{count}.
 \shot{q22_join_location_dialog}{\menu{Join attributes by location (summary)}: (1) the target layer, the grid; (2) the
 spatial predicate.\label{fig:join}}{\linewidth}
 
 \subsection{Population density with the Raster Calculator}
-\menu{Raster > Raster Calculator} (Fig.~\ref{fig:rc}) lists the bands of all raster layers (\textbf{1}). A population
+\menu{Raster > Raster Calculator} (Fig.~\ref{fig:rc}) lists the bands of all raster layers (\textbf{1}). A WorldPop
 cell of 3~arc-seconds covers about 0.00742~km\textsuperscript{2} at the latitude of Quetta, so the density in people per
-km\textsuperscript{2} is
-\begin{center}\field{"Population (people per pixel)@1" / 0.00742}\end{center}
-entered in the expression box (\textbf{2}). QGIS validates the expression. Choose an output file and press \menu{OK}
-(\textbf{3}).
+km\textsuperscript{2} is the expression (\textbf{2})
+\begin{center}\field{"Population 2020 (WorldPop)@1" / 0.00742}\end{center}
+QGIS validates the expression. Choose an output file and press \menu{OK} (\textbf{3}).
 \shot{q23_raster_calculator}{\menu{Raster Calculator}: (1) the population band; (2) the expression; (3) \menu{OK}.\label{fig:rc}}{\linewidth}
 
 \subsection{Result}
-101 of the 1,889 grid squares contain a building mapped in OpenStreetMap, whereas the population raster places
-residents across most of the urban area. OpenStreetMap's buildings in Quetta are therefore a small sample traced in a few
+124 of the 5,777 grid squares (2\%) contain a building mapped in OpenStreetMap, whereas the population raster places
+residents across most of the urban area. OpenStreetMap's buildings in Quetta are a small sample traced in a few
 neighbourhoods, not a complete record. Building footprints derived from satellite imagery (Overture Maps, Google Open
-Buildings; \field{buildings\_overture.gpkg}) cover the city much more completely; repeat the join with them and compare
-the counts. An empty square indicates missing data, not absence of buildings.
+Buildings) cover the city much more completely; repeat the join with them and compare the counts. An empty square
+indicates missing data, not absence of buildings.
 
 \checklist{
-\item I can answer a question with selection, reprojection, buffer, difference and zonal statistics.
-\item I can count points in polygons and convert counts to rates.
-\item I can merge layers, create a grid and join attributes by location.
+\item I downloaded every dataset of this chapter from a public source and filed it in \field{data/raw}.
+\item I can answer a question with merge, buffer, difference and zonal statistics.
+\item I can count points in polygons, join a table by name and convert counts to rates.
+\item I can create a grid and join attributes by location.
 \item For each result I recorded the limitations of the data.}

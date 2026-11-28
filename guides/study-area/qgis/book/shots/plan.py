@@ -89,8 +89,9 @@ def style_dem():
     h = ensure_raster(d.source(), "Hillshade (from the DEM)")
     hr = QgsHillshadeRenderer(h.dataProvider(), 1, 315, 45); h.setRenderer(hr); h.setBlendMode(QPainter.CompositionMode.CompositionMode_Multiply)
     h.setOpacity(0.55); h.triggerRepaint()
-    hn = root.findLayer(h.id()); par = hn.parent(); clone = hn.clone(); dn = root.findLayer(d.id())
-    par.insertChildNode(par.children().index(dn), clone); par.removeChildNode(hn)   # hillshade above the colours
+    hn = root.findLayer(h.id()); clone = hn.clone(); dn = root.findLayer(d.id()); dp = dn.parent()
+    if hn.parent() is not dp or dp.children().index(hn) != dp.children().index(dn) - 1:
+        dp.insertChildNode(dp.children().index(dn), clone); hn.parent().removeChildNode(hn)   # hillshade above the colours
 
 
 ESA = {10: ("Tree cover", "#006400"), 20: ("Shrubland", "#ffbb22"), 30: ("Grassland", "#ffff4c"), 40: ("Cropland", "#f096ff"),
