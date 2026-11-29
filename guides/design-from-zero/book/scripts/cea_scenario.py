@@ -10,6 +10,7 @@ import geopandas as gpd
 from shapely.geometry import Polygon, Point
 
 osm, dem, scen, const = sys.argv[1:5]
+R = float(sys.argv[5]) if len(sys.argv) > 5 else 90.0          # zone radius (m)
 r = ET.parse(osm).getroot()
 nodes = {n.get("id"): (float(n.get("lon")), float(n.get("lat"))) for n in r.findall("node")}
 rows = []
@@ -24,8 +25,8 @@ for w in r.findall("way"):
 g = gpd.GeoDataFrame(rows, crs="EPSG:4326").to_crs("EPSG:32629")
 centre = gpd.GeoSeries([Point(-5.9300, 54.5822)], crs="EPSG:4326").to_crs("EPSG:32629").iloc[0]
 d = g.centroid.distance(centre)
-zone = g[d <= 90].copy().reset_index(drop=True)
-sur = g[(d > 90) & (d <= 250)].copy().reset_index(drop=True)
+zone = g[d <= R].copy().reset_index(drop=True)
+sur = g[(d > R) & (d <= 250)].copy().reset_index(drop=True)
 zone["name"] = ["B%03d" % i for i in range(len(zone))]
 zone["floors_ag"] = zone["levels"]; zone["floors_bg"] = 0; zone["void_deck"] = 0; zone["height_vd"] = 0.0
 zone["height_ag"] = 3.0 * zone["levels"]; zone["height_bg"] = 0.0; zone["year"] = 1900

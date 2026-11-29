@@ -49,6 +49,16 @@ def terrace_tree(house):
 
 def s_setup():
     light_theme(); C.preferences.view.show_tooltips = False
+    ne = C.preferences.themes[0].node_editor                 # light node editor background, as in the other shots
+    for attr, col in (("grid", (0.80, 0.80, 0.80)),):
+        try:
+            setattr(ne, attr, col)
+        except (AttributeError, TypeError):
+            pass
+    try:
+        ne.space.back = (0.86, 0.86, 0.86)
+    except (AttributeError, TypeError):
+        pass
     clear(); m()
     h = house_shell(); h.hide_set(True)
     me = bpy.data.meshes.new("Terrace"); ob = bpy.data.objects.new("Terrace", me); coll("Street").objects.link(ob)

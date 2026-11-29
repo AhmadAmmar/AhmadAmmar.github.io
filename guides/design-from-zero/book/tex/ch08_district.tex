@@ -44,17 +44,44 @@ the radiation files of all 39 zone buildings.
 \field{outputs/data/demand/Total\_demand.csv}. The column \texttt{QH\_sys\_MWhyr} is the annual space-heating demand.
 \end{enumerate}
 
-\section{Status of the results}
-On the computer used for this book (Windows 11, CEA 4.0.0-beta.9) the \texttt{demand} step did not write any output
-after more than 60 minutes, either with multiprocessing or with \texttt{--multiprocessing false}, and was stopped.
-The district results are therefore not reported in this edition. To compare the scenarios once \texttt{demand}
-completes, divide \texttt{QH\_sys\_MWhyr} by the gross floor area \texttt{GFA\_m2} for each building in
-\field{Total\_demand.csv}, and compare the totals of the two scenarios.
+\section{A smaller zone, and why the first run stalled}
+The first run, with 39 buildings, completed the radiation and occupancy steps, but \texttt{demand} wrote nothing in
+more than an hour. A stack dump of the running process (\texttt{py-spy dump --pid <id>}) showed it inside
+\texttt{numba}, trying to create a cache file next to CEA's source code in \field{C:\textbackslash Program Files}.
+That folder is read-only for a normal user, and the attempt repeats. The fix is to give numba a writable cache
+folder before running CEA:
+\begin{center}\texttt{\$env:NUMBA\_CACHE\_DIR = "\$env:LOCALAPPDATA\textbackslash cea\_numba\_cache"}\end{center}
+\texttt{cea\_run.ps1} sets this variable. With it, \texttt{demand} took 1~min 43~s for a zone of the
+\textbf{8 buildings} within 50~m of Carmel Street (611~m$^2$ of footprint, 1,222~m$^2$ of floor), created with
+\texttt{python cea\_scenario.py street.osm dem\_utm29.tif belfast/small STANDARD1 50}.
 
+\section{Results}
+\begin{table}[H]
+\centering
+\caption{Annual space-heating demand of the 8-building zone, Carmel Street, Belfast.\label{tab:cea}}
+\begin{tabular}{lrrr}
+\toprule
+Scenario & Floor area (m$^2$) & Heating (MWh/yr) & Heating (kWh/m$^2$yr) \\
+\midrule
+As built (\texttt{STANDARD1}, masonry before 1920) & 1,222 & 190.0 & 155.5 \\
+Upgraded (\texttt{STANDARD5}, insulated 2000--2020) & 1,222 & 101.8 & 83.3 \\
+\bottomrule
+\end{tabular}
+
+\smallskip\footnotesize Source: CEA 4.0.0-beta.9, \texttt{demand}, column \texttt{QH\_sys\_MWhyr} of
+\field{Total\_demand.csv}; CH archetype database; Belfast Intl TMYx 2009--2023.
+\end{table}
+Upgrading all eight buildings reduces the heating demand of the zone by 88.1~MWh a year (46\,\%). The per-area
+figure of the as-built zone, 155.5~kWh/m$^2$, is higher than the 131.0~kWh/m$^2$ of the single house in Part~7.
+The CEA buildings have exposed side walls where OSM footprints do not touch, and the CH archetype assumes
+different constructions, gains and ventilation. The largest building, B000 (413~m$^2$), needs 56.7~MWh a year; the
+smallest houses, 87~m$^2$, between 12.7 and 17.8~MWh.
 \checklist{
 \item \field{zone.shp} holds 39 buildings and \field{surroundings.shp} 259.
 \item \field{outputs/data/solar-radiation} holds one radiation file per zone building.
 \item \field{outputs/data/occupancy} holds 39 schedules.
+\item For the 8-building zone, \field{Total\_demand.csv} has 8 rows and a total \texttt{QH\_sys\_MWhyr} of 190.0 (as
+built) and 101.8 (upgraded).
 }
 
 \paragraph{Limitations.} The CH archetypes describe Swiss construction; no UK database is supplied with CEA. Heights

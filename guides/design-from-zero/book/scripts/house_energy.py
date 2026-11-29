@@ -24,11 +24,11 @@ from honeybee_energy.load.setpoint import Setpoint
 from honeybee_energy.load.infiltration import Infiltration
 from honeybee_energy.lib.schedules import schedule_by_identifier
 from honeybee_energy.simulation.parameter import SimulationParameter
-from honeybee_energy.run import run_idf
+from honeybee_energy.run import run_idf, to_openstudio_sim_folder, run_osw
 from honeybee_energy.config import folders
-folders.energyplus_path = r"C:\EnergyPlusV26-2-0"
 
 epw, out = sys.argv[1], sys.argv[2]
+ROUTE = sys.argv[3] if len(sys.argv) > 3 else "energyplus"   # or "openstudio": OpenStudio 3.11 and its EnergyPlus
 X, Y, H = 5.0, 9.0, 2.6
 
 def mat(name, t, k, rho, c):
@@ -94,9 +94,21 @@ for name, wc, rc in CASES:
     model = build(name, wc, rc)
     sp = SimulationParameter(); sp.output.add_zone_energy_use(); sp.output.reporting_frequency = "Monthly"
     sp.sizing_parameter.add_from_ddy(epw[:-4] + ".ddy")
-    os.makedirs(folder, exist_ok=True); idf = os.path.join(folder, "in.idf")
-    open(idf, "w").write("Version, 26.2;\n" + sp.to_idf() + "\n" + model.to.idf(model))
-    sql = run_idf(idf, epw, silent=True)[0]
+    if ROUTE == "openstudio":
+        folder += "_os"
+        res = to_openstudio_sim_folder(model, folder, epw_file=epw, sim_par=sp, enforce_rooms=True)
+        osm = next(p for p in res if isinstance(p, str) and p.endswith(".osm"))
+        osw = os.path.join(folder, "workflow.osw")                # seed model + weather; OpenStudio runs EnergyPlus
+        import json, subprocess
+        json.dump({"seed_file": osm, "weather_file": epw}, open(osw, "w"))
+        subprocess.run([r"C:\Program Files\openstudio-3.11.0\bin\openstudio.exe", "run", "-w", osw], check=True,
+                       capture_output=True)
+        sql = os.path.join(folder, "run", "eplusout.sql")
+    else:
+        folders.energyplus_path = r"C:\EnergyPlusV26-2-0"
+        os.makedirs(folder, exist_ok=True); idf = os.path.join(folder, "in.idf")
+        open(idf, "w").write("Version, 26.2;\n" + sp.to_idf() + "\n" + model.to.idf(model))
+        sql = run_idf(idf, epw, silent=True)[0]
     import sqlite3
     heat = sqlite3.connect(sql).execute(
         "select sum(d.Value) from ReportData d join ReportDataDictionary k on "
@@ -107,5 +119,5 @@ for name, wc, rc in CASES:
     rows.append({"case": name, "wall_U": u(wc), "roof_U": u(rc), "heating_kWh": round(kwh),
                  "heating_kWh_per_m2": round(kwh / area, 1)})
     print(rows[-1])
-with open(os.path.join(out, "results.csv"), "w", newline="") as fh:
+with open(os.path.join(out, "results_%s.csv" % ROUTE), "w", newline="") as fh:
     w = csv.DictWriter(fh, rows[0].keys()); w.writeheader(); w.writerows(rows)

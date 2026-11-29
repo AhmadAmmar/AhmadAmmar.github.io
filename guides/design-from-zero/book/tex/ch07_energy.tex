@@ -74,6 +74,19 @@ reports \emph{EnergyPlus Completed Successfully} with 0 severe errors.
 zones, read from \field{eplusout.sql}. The program writes it to \field{out/results.csv}.
 \end{enumerate}
 
+\section{The OpenStudio route}
+OpenStudio is a model format and workflow engine built on EnergyPlus. With the \texttt{honeybee-openstudio} package
+installed, the same program writes an OpenStudio model (\field{in.osm}) and a workflow file, and OpenStudio 3.11
+translates the model and runs its own EnergyPlus (version 25.2).
+\begin{enumerate}
+\item Run \texttt{pip install honeybee-openstudio}.
+\item Run \texttt{python house\_energy.py <epw file> out openstudio}. Each case is written to a folder ending in
+\field{\_os}; OpenStudio reports \emph{EnergyPlus Completed Successfully} with 0 severe errors.
+\end{enumerate}
+The OpenStudio route gave the same annual heating demand as the direct EnergyPlus 26.2 run, to the kilowatt-hour,
+for all three cases: 11,794, 6,915 and 5,959~kWh. The two routes produce the same geometry, constructions and
+loads, and the heat-balance method did not change between EnergyPlus 25.2 and 26.2 for this model.
+
 \section{Results}
 \begin{table}[H]
 \centering
@@ -107,6 +120,4 @@ the output variable is missing from \field{eplusout.sql}: check that the zones h
 \paragraph{Limitations.} The infiltration rate and internal gains are assumed, not measured; together they change
 the result by tens of percent. Internal wall insulation on solid brick can cause condensation in the wall and needs
 a hygrothermal assessment. The model has no thermal bridges at floor and wall junctions. Demand is not consumption:
-dividing by the efficiency of the heating system gives the fuel used. This part uses EnergyPlus directly;
-OpenStudio, which wraps EnergyPlus with a graphical application and measures, needs the
-\texttt{honeybee-openstudio} package for the same workflow.
+dividing by the efficiency of the heating system gives the fuel used. 

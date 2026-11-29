@@ -158,14 +158,14 @@ def s_theme():
 
 
 def k_theme():
-    a = max(WIN.screen.areas, key=lambda a: a.width * a.height)
+    a = area("PREFERENCES")
     print("THEME REGIONS", a.type, [r.type for r in a.regions])
     r = reg(a)
     return [box(r, 0, 0, 160, None), box(r, 160, 0, None, 60)]
 
 
 def s_nav():
-    max(WIN.screen.areas, key=lambda a: a.width * a.height).ui_type = "VIEW_3D"
+    area("PREFERENCES").ui_type = "VIEW_3D"
     set_view(PERSP, 12, ortho=False)
 
 
@@ -483,3 +483,20 @@ def run(shots, run_name):
     globals()["SHOTS"] = shots; globals()["RUN"] = run_name
     C.preferences.view.ui_scale = 1.0
     bpy.app.timers.register(tick, first_interval=3.0, persistent=True)  # survives operators that load files
+
+
+def widen_properties(px=150):
+    """Move the edge between the 3D Viewport and the right-hand column left by px (UI units).
+    Blender refuses while the pointer rests over a region, so this is tried before any input event arrives."""
+    p = next((a for a in WIN.screen.areas if a.type == "PROPERTIES"), None)
+    if p is None:
+        return False
+    try:
+        with C.temp_override(window=WIN, screen=WIN.screen, area=p, region=reg(p)):
+            bpy.ops.screen.area_move(x=p.x, y=p.y + p.height // 2, delta=-int(px * S))
+        return True
+    except RuntimeError:
+        return False
+
+
+print("WIDEN", widen_properties())
